@@ -32,3 +32,7 @@ dist/
 .DS_Store
 Thumbs.db
 desktop.ini
+# 本地一次性产物
+.tmp-*
+curl_test_response.txt
+
