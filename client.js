@@ -81,6 +81,10 @@ window.__ModuleLoader__.load({
       return 'light';
     }
 
+    /**
+     * `sidebar.panellist` 的 owner 会把图标放进按钮里，并在下面渲染入口名称，
+     * 所以这里只画一个不带文字的图形；名称由 `label` 提供（见 apply）。
+     */
     function HeaderIcon({ size = 18 }) {
       return h(
         'svg',
@@ -89,6 +93,11 @@ window.__ModuleLoader__.load({
         h('circle', { cx: 8.5, cy: 8.5, r: 1.6 }),
         h('path', { d: 'M21 15l-5-5L5 21' }),
       );
+    }
+
+    /** 侧栏入口缩略图（设置页「插件」列表里显示），同样只画图形。 */
+    function PanelThumb() {
+      return h(HeaderIcon, { size: 44 });
     }
 
     function WorkbenchPanel() {
@@ -258,7 +267,17 @@ window.__ModuleLoader__.load({
 
       try {
         disposers.push(slots.inject('sidebar.panellist', () => slots.register(
-          { name: 'sidebar.panellist', id: PANEL, order: 73, locale: CONF_NS, label },
+          {
+            name: 'sidebar.panellist',
+            id: PANEL,
+            order: 73,
+            // 官方契约：label 可为 string | (() => string)，thunk 每次投影重读，
+            // 所以切语言不需要重新注册。
+            label,
+            locale: CONF_NS,
+            // 设置页「插件」列表的缩略图；不写这一项时页面会退回默认图标。
+            icon: PanelThumb,
+          },
           HeaderIcon,
         )));
       } catch { /* ignore */ }
