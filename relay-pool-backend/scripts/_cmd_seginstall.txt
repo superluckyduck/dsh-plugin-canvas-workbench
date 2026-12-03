@@ -1,0 +1,1 @@
+cd /home/ubuntu/relay-pool; nohup .venv/bin/python -m pip install opencv-python-headless onnxruntime > /tmp/seg_install.log 2>&1 & echo $! > /tmp/seg_install.pid; sleep 2; echo "PID=$(cat /tmp/seg_install.pid)"; wc -c /tmp/seg_install.log 2>/dev/null; tail -4 /tmp/seg_install.log 2>/dev/null

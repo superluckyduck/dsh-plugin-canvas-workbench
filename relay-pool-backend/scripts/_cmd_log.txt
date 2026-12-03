@@ -1,0 +1,1 @@
+echo '=== journal relay-pool last 160 ==='; sudo journalctl -u relay-pool --no-pager -n 160 2>/dev/null | tail -160; echo '=== log files ==='; find /home/ubuntu/relay-pool -maxdepth 3 -name '*.log' -printf '%p %s\n' 2>/dev/null | head -40

@@ -1,0 +1,29 @@
+cd /home/ubuntu/relay-pool; cat > /tmp/plus_detail.py <<'PY'
+import sys,json
+sys.path.insert(0,'/home/ubuntu/relay-pool')
+from services.openai_backend_api import OpenAIBackendAPI
+a=json.load(open('data/accounts.json'))
+tok=[i['access_token'] for i in a if i.get('type')=='plus' and i.get('status')=='正常'][0]
+b=OpenAIBackendAPI(tok); b._bootstrap(); b._get_chat_requirements()
+for cid in ['6b0e9cc0-3fbc-83e8-9559-8e8d597a1b6b','6b0e9a53-ee0c-83e8-b479-88678b970eea']:
+    try:
+        r=b.session.get(b.base_url+'/backend-api/conversation/'+cid,headers=b._editable_conversation_document_headers('/backend-api/conversation/'+cid,cid),timeout=60)
+        d=r.json()
+        print('=== CONV',cid,'status',r.status_code,'===',flush=True)
+        mp=d.get('mapping',{})
+        print('nodes',len(mp),flush=True)
+        for nid,node in mp.items():
+            m=node.get('message') or {}
+            role=(m.get('author') or {}).get('role','')
+            ct=m.get('content',{})
+            ctype=ct.get('content_type','') if isinstance(ct,dict) else ''
+            parts=ct.get('parts',[]) if isinstance(ct,dict) else []
+            txt=' '.join(str(p)[:80] for p in parts if isinstance(p,str))[:200]
+            meta=m.get('metadata') or {}
+            at=meta.get('attachments',[])
+            print(' ',role,'|',ctype,'| txt=',txt,'| attachments=',len(at),flush=True)
+            for x in at[:3]: print('    att:',str(x.get('name'))[:40],x.get('mime_type'),flush=True)
+    except Exception as e:
+        print('ERR',cid,type(e).__name__,str(e)[:120],flush=True)
+PY
+timeout 150 .venv/bin/python /tmp/plus_detail.py 2>&1 | head -60

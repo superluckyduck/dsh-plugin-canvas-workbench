@@ -1,0 +1,1 @@
+echo '=== watch out ==='; wc -c /tmp/psd_watch.out 2>/dev/null; tail -12 /tmp/psd_watch.out 2>/dev/null; echo '=== watch proc ==='; ps -p 1136482 -o pid,stat,etime,cmd 2>/dev/null || echo gone

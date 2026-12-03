@@ -1,0 +1,1 @@
+ls -lh /home/ubuntu/relay-pool.tar.gz /home/ubuntu/uv-python.tar.gz 2>/dev/null || true; echo '=== dirs ==='; du -sh /home/ubuntu/relay-pool /home/ubuntu/uv-python 2>/dev/null || true

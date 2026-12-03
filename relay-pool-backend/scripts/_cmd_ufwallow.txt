@@ -1,0 +1,4 @@
+set -e
+sudo -n ufw allow from 172.18.0.0/16 to any port 38651 proto tcp comment 'relay-pool docker bridge'
+echo '=== ufw ==='; sudo -n ufw status | grep 38651 || true
+echo '=== container probe ==='; timeout 8 docker exec worldnovel-nginx sh -c 'wget -q -O /dev/null --timeout=5 http://172.18.0.1:38651/v1/models && echo container-ok || echo container-fail' 2>&1 || echo container-timeout

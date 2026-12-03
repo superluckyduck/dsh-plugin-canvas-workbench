@@ -1,0 +1,56 @@
+{
+  "name": "dsh-plugin-canvas-workbench",
+  "version": "1.0.1",
+  "description": "统一版画布生图工作台：无限画布、面板生图、局部编辑、作品与素材四合一，统一 SQLite 存储与前端多上游配置",
+  "type": "module",
+  "private": true,
+  "icon": "./icon.svg",
+  "main": "./host.js",
+  "exports": {
+    ".": "./host.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "host.js",
+    "client.js",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "locale/*.json",
+    "docs",
+    "scripts",
+    "server/main.py",
+    "server/requirements.txt",
+    "server/core/*.py",
+    "server/providers/*.py",
+    "server/services/*.py",
+    "server/api/*.py",
+    "server/data/*.json",
+    "server/static"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "canvas",
+    "image-workbench"
+  ]
+}

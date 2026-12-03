@@ -1,0 +1,1 @@
+echo '=== proc ==='; ps -eo pid,etime,pcpu,pmem,comm | grep -w $(cat /tmp/e2e_split.pid 2>/dev/null) 2>/dev/null || echo no-proc; echo '=== out ==='; tail -30 /tmp/e2e_split.out 2>/dev/null

@@ -1,0 +1,1 @@
+cd /home/ubuntu/relay-pool; echo '=== set_curl_options impersonate/http_version section ==='; grep -n 'impersonate\|http_version\|HTTP_VERSION\|set_curl_options\|curl_options' .venv/lib/python3.13/site-packages/curl_cffi/requests/utils.py | tail -40; echo '=== lines 760-860 ==='; sed -n '760,870p' .venv/lib/python3.13/site-packages/curl_cffi/requests/utils.py

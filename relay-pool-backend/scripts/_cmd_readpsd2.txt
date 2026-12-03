@@ -1,0 +1,3 @@
+cd /home/ubuntu/relay-pool
+echo '=== _run_task full ==='; sed -n '130,200p' services/editable_file_task_service.py
+echo '=== local_psd.py rest ==='; sed -n '60,160p' services/local_psd.py

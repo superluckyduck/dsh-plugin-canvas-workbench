@@ -1,0 +1,24 @@
+cd /home/ubuntu/relay-pool; cat > /tmp/exec_out.py <<'PY'
+import sys,json
+sys.path.insert(0,'/home/ubuntu/relay-pool')
+from services.openai_backend_api import OpenAIBackendAPI
+a=json.load(open('data/accounts.json'))
+tok=[i['access_token'] for i in a if i.get('type')=='plus' and i.get('status')=='正常'][0]
+b=OpenAIBackendAPI(tok); b._bootstrap(); b._get_chat_requirements()
+cid='6b0ea0ac-94e8-83e8-abe1-791437d32205'
+d=b.session.get(b.base_url+'/backend-api/conversation/'+cid,headers=b._editable_conversation_document_headers('/backend-api/conversation/'+cid,cid),timeout=60).json()
+for node in d.get('mapping',{}).values():
+    m=node.get('message') or {}
+    role=(m.get('author') or {}).get('role','')
+    ct=m.get('content',{}); ctype=ct.get('content_type','') if isinstance(ct,dict) else ''
+    if role=='tool' and ctype=='execution_output':
+        parts=ct.get('parts',[])
+        print('=== EXEC OUT ===',flush=True)
+        for p in parts:
+            if isinstance(p,dict):
+                print('  keys',list(p.keys()),flush=True)
+                print('  ',str(p)[:500],flush=True)
+            else:
+                print('  ',str(p)[:500],flush=True)
+PY
+timeout 100 .venv/bin/python /tmp/exec_out.py 2>&1 | grep -v storage | head -60

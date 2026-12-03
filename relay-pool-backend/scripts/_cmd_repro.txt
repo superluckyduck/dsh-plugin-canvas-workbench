@@ -1,0 +1,6 @@
+cd /home/ubuntu/relay-pool; cat > /tmp/repro_upload.py <<'PYEOF'
+import sys, base64, json
+sys.path.insert(0,'/home/ubuntu/relay-pool')
+from services.proxy_service import build_session_kwargs if False else None
+PYEOF
+echo 'skip'; echo '=== check accounts fp & how backend instantiated ==='; grep -rn 'OpenAIBackendAPI(' services | head -20; echo '=== build_session_kwargs location ==='; grep -rn 'def build_session_kwargs' services/proxy_service.py

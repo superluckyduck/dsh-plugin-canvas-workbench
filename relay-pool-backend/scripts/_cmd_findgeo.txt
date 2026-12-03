@@ -1,0 +1,1 @@
+echo '=== old server mmdb/geodata files ==='; find /etc/mihomo /opt /home -maxdepth 5 \( -iname '*.mmdb' -o -iname 'geosite.dat' -o -iname 'geoip.dat' \) -type f -printf '%p %s bytes\n' 2>/dev/null | head -50; echo '=== old mihomo config dir ==='; ls -la /etc/mihomo 2>/dev/null | head -40; echo '=== active supervisor cmd ==='; supervisorctl status 2>/dev/null | head -30

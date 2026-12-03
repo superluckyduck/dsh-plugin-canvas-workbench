@@ -1,0 +1,1 @@
+echo '=== proc ==='; ps -eo pid,etime,pcpu,pmem,comm | grep -w $(cat /tmp/testhi.pid 2>/dev/null) 2>/dev/null || echo no-proc; echo '=== out ==='; tail -25 /tmp/testhi.out 2>/dev/null; echo '=== files ==='; ls -la /home/ubuntu/relay-pool/data/files/split_poc/cat_hi/ 2>/dev/null || true

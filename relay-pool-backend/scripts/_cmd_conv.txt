@@ -1,0 +1,30 @@
+cd /home/ubuntu/relay-pool; cat > /tmp/conv_probe.py <<'PY'
+import sys, json, time
+sys.path.insert(0,'/home/ubuntu/relay-pool')
+from services.openai_backend_api import OpenAIBackendAPI
+import json as J
+accts=J.load(open('/home/ubuntu/relay-pool/data/accounts.json'))
+def log(*a): print(*a,flush=True)
+# 列出正常账号的 plan
+for a in accts:
+    try:
+        import base64
+        p=a.get('access_token','').split('.')[1]
+        p+='='*(-len(p)%4)
+        pl=J.loads(base64.urlsafe_b64decode(p)).get('chatgpt_plan_type','?')
+    except Exception: pl='?'
+    log('ACCOUNT',a.get('email'),'status',a.get('status'),'plan',pl)
+# 用第一个正常账号列最近对话
+tok=[a['access_token'] for a in accts if a.get('status')=='正常'][0]
+b=OpenAIBackendAPI(tok); b._bootstrap(); b._get_chat_requirements()
+try:
+    r=b.session.get(b.base_url+'/backend-api/conversations?limit=8',headers=b._editable_browser_headers('/backend-api/conversations',''),timeout=60)
+    log('CONV_LIST',r.status_code)
+    d=r.json()
+    items=d.get('items',[])
+    for it in items[:8]:
+        log('CONV',it.get('id'),it.get('create_time'),(it.get('title') or '')[:60])
+except Exception as e:
+    log('LIST_ERR',type(e).__name__,str(e)[:150])
+PY
+timeout 90 .venv/bin/python /tmp/conv_probe.py 2>&1 | head -40

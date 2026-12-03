@@ -1,0 +1,1 @@
+echo '=== proc ==='; ps -p $(cat /tmp/psdtest2.pid) -o pid,etime,stat --no-headers 2>/dev/null || echo GONE; echo '=== out bytes ==='; wc -c /tmp/psdtest2.out; echo '=== out tail ==='; tail -8 /tmp/psdtest2.out; echo '=== psd files ==='; find /home/ubuntu/relay-pool/data/files/psd -type f -printf '%s %p\n' 2>/dev/null | tail -10

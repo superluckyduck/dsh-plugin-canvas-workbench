@@ -1,0 +1,9 @@
+cd /home/ubuntu/relay-pool; echo '=== latest image tasks (all) ==='; .venv/bin/python -c "
+import json,urllib.request
+key='sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP'
+req=urllib.request.Request('http://127.0.0.1:38651/api/image-tasks',headers={'Authorization':'Bearer '+key})
+d=json.load(urllib.request.urlopen(req,timeout=10))
+items=d.get('items',[])
+for it in items[:4]:
+    print(it.get('id'),'|',it.get('status'),'|',it.get('mode'),'| progress=',it.get('progress'),'| dur=',it.get('duration_ms'),'| err=',str(it.get('error'))[:80])
+"; echo '=== recent stream events ==='; sudo journalctl -u relay-pool --no-pager -n 40 2>/dev/null | grep -E 'image_stream|image_upload|image_account_lookup|edits|upload' | tail -15

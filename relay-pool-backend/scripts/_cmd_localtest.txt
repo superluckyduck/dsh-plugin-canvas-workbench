@@ -1,0 +1,15 @@
+cd /home/ubuntu/relay-pool; cat > /tmp/test_local_psd.py <<'PY'
+import sys, base64, glob, os, zipfile
+sys.path.insert(0,'/home/ubuntu/relay-pool')
+from services.local_psd import export_psd_local
+from psd_tools import PSDImage
+f=sorted(glob.glob('/home/ubuntu/relay-pool/data/images/**/*.png',recursive=True),key=os.path.getsize)[0]
+b64='data:image/png;base64,'+base64.b64encode(open(f,'rb').read()).decode()
+r=export_psd_local([b64],'/tmp/local_psd_out')
+print('PSD_PATH',r.primary_path,'SIZE',os.path.getsize(r.primary_path))
+print('ZIP_PATH',r.zip_path,'SIZE',os.path.getsize(r.zip_path))
+p=PSDImage.open(str(r.primary_path))
+print('LAYERS',[l.name for l in p],'CANVAS',p.size)
+with zipfile.ZipFile(r.zip_path) as z: print('ZIP_NAMES',z.namelist())
+PY
+.venv/bin/python /tmp/test_local_psd.py 2>&1 | tail -12

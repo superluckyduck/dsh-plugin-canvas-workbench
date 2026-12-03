@@ -1,0 +1,61 @@
+cd /home/ubuntu/relay-pool; cp services/openai_backend_api.py services/openai_backend_api.py.bak-psdfix-20261201-1757; .venv/bin/python - <<'PY'
+from pathlib import Path
+import ast
+p=Path('/home/ubuntu/relay-pool/services/openai_backend_api.py')
+s=p.read_text()
+old='''        response = self.session.put(
+            upload_url,
+            headers={
+                "Content-Type": mime_type,
+                "x-ms-blob-type": "BlockBlob",
+                "x-ms-version": "2020-04-08",
+                "Origin": self.base_url,
+                "Referer": self.base_url + "/",
+                "User-Agent": self.user_agent,
+                "Accept": "application/json, text/plain, */*",
+                "Accept-Language": "en-US,en;q=0.8",
+            },
+            data=data,
+            timeout=120,
+        )
+        ensure_ok(response, "image_upload")'''
+new='''        upload_headers = {
+            "Content-Type": mime_type,
+            "x-ms-blob-type": "BlockBlob",
+            "x-ms-version": "2020-04-08",
+            "Origin": self.base_url,
+            "Referer": self.base_url + "/",
+            "User-Agent": self.user_agent,
+            "Accept": "application/json, text/plain, */*",
+            "Accept-Language": "en-US,en;q=0.8",
+        }
+        direct_session = requests.Session(impersonate=self.fp["impersonate"], verify=True)
+        try:
+            try:
+                response = direct_session.put(
+                    upload_url,
+                    headers=upload_headers,
+                    data=data,
+                    timeout=120,
+                    http_version="v1",
+                )
+            except Exception:
+                response = self.session.put(
+                    upload_url,
+                    headers=upload_headers,
+                    data=data,
+                    timeout=120,
+                    http_version="v1",
+                )
+        finally:
+            direct_session.close()
+        ensure_ok(response, "image_upload")'''
+c=s.count(old)
+print('PATTERN_COUNT',c)
+if c!=1:
+    raise SystemExit('ABORT: unexpected count')
+p.write_text(s.replace(old,new))
+ast.parse(p.read_text())
+print('AST_OK')
+PY
+echo '=== put calls after ==='; grep -n '\.put(' services/openai_backend_api.py; echo '=== direct_session count ==='; grep -c 'direct_session' services/openai_backend_api.py; echo '=== restart ==='; sudo systemctl restart relay-pool && sleep 1 && systemctl is-active relay-pool && curl -s -o /dev/null -w 'models:%{http_code}\n' -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' http://127.0.0.1:38651/v1/models

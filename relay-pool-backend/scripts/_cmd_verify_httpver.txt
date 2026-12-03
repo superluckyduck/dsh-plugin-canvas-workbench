@@ -1,0 +1,14 @@
+cd /home/ubuntu/relay-pool; echo '=== 2nd fail account (last 120 journal) ==='; sudo journalctl -u relay-pool --no-pager -n 120 2>/dev/null | grep -E 'image_stream_fail|image_account_lookup|POST /api/image-tasks/edits' | tail -12; echo '=== http_version v1 actually used? ==='; .venv/bin/python -c "
+from curl_cffi import requests
+for ver in ['v1', None]:
+    kw = dict(impersonate='chrome110', proxy='http://127.0.0.1:7890', timeout=30)
+    if ver: kw['http_version'] = ver
+    s = requests.Session(**kw)
+    try:
+        r = s.get('https://chatgpt.com/cdn-cgi/trace', timeout=30)
+        print('ver=',ver,'status=',r.status_code,'http_version=',r.http_version)
+    except Exception as e:
+        print('ver=',ver,'ERR=',str(e)[:200])
+    finally:
+        s.close()
+" 2>&1 | head -20

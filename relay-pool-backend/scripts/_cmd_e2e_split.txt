@@ -1,0 +1,31 @@
+cd /home/ubuntu/relay-pool
+nohup .venv/bin/python - > /tmp/e2e_split.out 2>&1 <<'PY' &
+import base64, json, time, urllib.request
+
+KEY='sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP'
+BASE='http://127.0.0.1:38651'
+img='/home/ubuntu/relay-pool/data/images/2026/12/01/1796116077_6e97b35a702951a6014c6385ea8414b6.png'
+b64='data:image/png;base64,'+base64.b64encode(open(img,'rb').read()).decode()
+body=json.dumps({'prompt':'把图中的猫单独分成一层','base64_images':[b64]}).encode()
+req=urllib.request.Request(BASE+'/v1/psd/generations', data=body,
+    headers={'Authorization':'Bearer '+KEY,'Content-Type':'application/json'})
+t0=time.time()
+r=urllib.request.urlopen(req, timeout=60)
+d=json.loads(r.read())
+print('SUBMIT', json.dumps(d, ensure_ascii=False)[:400], flush=True)
+tid=d.get('id') or d.get('task_id')
+for i in range(80):
+    time.sleep(5)
+    rq=urllib.request.Request(BASE+'/v1/editable-file-tasks?ids='+tid,
+        headers={'Authorization':'Bearer '+KEY})
+    dd=json.loads(urllib.request.urlopen(rq, timeout=20).read())
+    items=dd.get('items') or dd.get('tasks') or []
+    it=items[0] if items else dd
+    st=it.get('status'); print('POLL',i,st,'err=',it.get('error'),'elapsed=',int(time.time()-t0),flush=True)
+    if st in ('success','error'):
+        print('RESULT', json.dumps(it, ensure_ascii=False)[:1200], flush=True)
+        break
+print('ALL_DONE', flush=True)
+PY
+echo $! > /tmp/e2e_split.pid
+echo "PID=$(cat /tmp/e2e_split.pid)"

@@ -1,0 +1,1 @@
+cd /home/ubuntu/relay-pool; echo '=== psd endpoint schema ==='; sed -n '188,218p' api/ai.py

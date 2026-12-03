@@ -1,0 +1,9 @@
+cd /home/ubuntu/relay-pool
+.venv/bin/python -c "
+import inspect
+from transformers import Sam2Model
+m=Sam2Model.from_pretrained('/home/ubuntu/relay-pool/models/sam2_torch', local_files_only=True)
+print('forward', inspect.signature(m.forward))
+print('get_image_emb', [x for x in dir(m) if 'embed' in x.lower() or 'image' in x.lower()])
+print('model attrs', [x for x in dir(m) if not x.startswith('_')][:30])
+" 2>&1 | grep -v 'Loading weights' | tail -12

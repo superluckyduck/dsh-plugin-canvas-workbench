@@ -1,0 +1,1 @@
+cd /home/ubuntu/relay-pool; echo '=== install transformers in background ==='; nohup .venv/bin/python -m pip install -i https://mirrors.cloud.tencent.com/pypi/simple 'transformers>=4.52' > /tmp/pip_tf.log 2>&1 & echo $! > /tmp/pip_tf.pid; echo "PID=$(cat /tmp/pip_tf.pid)"; sleep 2; tail -3 /tmp/pip_tf.log

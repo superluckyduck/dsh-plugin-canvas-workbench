@@ -1,0 +1,16 @@
+cd /home/ubuntu/relay-pool
+D=data/files/psd/ae2d35b2-08ca-4bb6-98c5-8b1cfc07302e
+echo '=== files ==='; ls -la $D/
+echo '=== psd layers ==='; .venv/bin/python - <<'PY'
+from psd_tools import PSDImage
+p=PSDImage.open('data/files/psd/ae2d35b2-08ca-4bb6-98c5-8b1cfc07302e/result.psd')
+print('SIZE',p.size,'LAYERS',len(list(p)))
+for l in p:
+    try: off=(l.left,l.top,l.width,l.height)
+    except Exception: off='?'
+    print(' ',l.name,off)
+PY
+echo '=== public download ==='
+for f in result.psd layers.zip preview.png; do
+  curl -s -o /dev/null -w "$f %{http_code} %{size_download}\n" "https://moreimage.lucky996.online/files/psd/ae2d35b2-08ca-4bb6-98c5-8b1cfc07302e/$f"
+done

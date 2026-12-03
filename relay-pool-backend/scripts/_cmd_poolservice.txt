@@ -1,0 +1,43 @@
+set -e
+cd /home/ubuntu/relay-pool
+cp run-relay.sh run-relay.sh.bak-origin
+sed -i 's#/opt/relay-pool#/home/ubuntu/relay-pool#g; s/--host 127.0.0.1/--host 0.0.0.0/' run-relay.sh
+chmod +x run-relay.sh
+echo '=== run script ==='
+cat run-relay.sh
+echo '=== env ==='
+sed -E 's/(KEY|PASSWORD|TOKEN|SECRET)=.*/\1=REDACTED/' .env.service
+echo '=== systemd unit ==='
+sudo tee /etc/systemd/system/relay-pool.service >/dev/null <<'EOF'
+[Unit]
+Description=ChatGPT2API Relay Pool
+After=network-online.target mihomo.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/relay-pool
+ExecStart=/home/ubuntu/relay-pool/run-relay.sh
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=1048576
+
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl daemon-reload
+sudo systemctl enable relay-pool.service
+sudo systemctl restart relay-pool.service
+sleep 6
+echo '=== service ==='
+systemctl is-active relay-pool.service
+systemctl status relay-pool.service --no-pager -l | head -20
+echo '=== listeners ==='
+ss -ltnp | grep -E ':38651|:7890' || true
+echo '=== local api ==='
+KEY=$(grep '^CHATGPT2API_AUTH_KEY=' .env.service | cut -d= -f2-)
+curl -s -o /tmp/pool_models.json -w 'models:%{http_code} bytes:%{size_download}\n' -H "Authorization: Bearer $KEY" http://127.0.0.1:38651/v1/models
+head -c 200 /tmp/pool_models.json; echo
+echo '=== journal ==='
+journalctl -u relay-pool.service --no-pager -n 20

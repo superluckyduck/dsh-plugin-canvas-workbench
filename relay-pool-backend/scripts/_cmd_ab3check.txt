@@ -1,0 +1,1 @@
+echo '=== ab3.out size ==='; wc -c /tmp/ab3.out 2>/dev/null || echo MISSING; echo '=== ab3.out content ==='; cat /tmp/ab3.out 2>/dev/null; echo '=== proc ==='; ps -p 1120039 -o pid,stat,etime,cmd 2>/dev/null || echo 'proc gone'

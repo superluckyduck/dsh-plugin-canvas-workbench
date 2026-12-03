@@ -1,0 +1,8 @@
+echo '=== public probes ==='
+curl -s -o /dev/null -w 'relay-noauth:%{http_code} time:%{time_total}\n' --max-time 8 'http://moreimage.lucky996.online/relay/' || true
+curl -s -o /dev/null -w 'relay-auth:%{http_code} time:%{time_total}\n' --max-time 8 -u 'relayadmin:buxton6719Aa1!' 'http://moreimage.lucky996.online/relay/' || true
+curl -s -o /dev/null -w 'models-key:%{http_code} time:%{time_total}\n' --max-time 8 -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' 'http://moreimage.lucky996.online/v1/models' || true
+curl -s -o /dev/null -w 'login-key:%{http_code} time:%{time_total}\n' --max-time 8 -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' -X POST 'http://moreimage.lucky996.online/relay/auth/login' || true
+curl -s -o /dev/null -w 'api-users:%{http_code} time:%{time_total}\n' --max-time 8 -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' 'http://moreimage.lucky996.online/relay/api/auth/users' || true
+echo '=== worldnovel intact ==='
+curl -s -o /dev/null -w 'worldnovel:%{http_code}\n' --max-time 8 'https://worldnovel.lucky996.online/' || true

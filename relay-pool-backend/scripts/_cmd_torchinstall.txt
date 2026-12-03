@@ -1,0 +1,6 @@
+cd /home/ubuntu/relay-pool
+nohup .venv/bin/python -m pip install --no-deps /home/ubuntu/torch-2.10.0+cpu-cp313-cp313-manylinux_2_28_x86_64.whl > /tmp/pip_torch.log 2>&1 &
+echo "torch pid=$!"
+nohup .venv/bin/python -m pip install -i https://mirrors.cloud.tencent.com/pypi/simple filelock typing-extensions sympy networkx jinja2 fsspec > /tmp/pip_torchdeps.log 2>&1 &
+echo "deps pid=$!"
+sleep 2; echo '=== torch log ==='; tail -3 /tmp/pip_torch.log 2>/dev/null; echo '=== deps log ==='; tail -3 /tmp/pip_torchdeps.log 2>/dev/null

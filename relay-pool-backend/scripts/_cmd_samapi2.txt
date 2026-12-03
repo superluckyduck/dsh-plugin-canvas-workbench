@@ -1,0 +1,11 @@
+cd /home/ubuntu/relay-pool
+.venv/bin/python -c "
+import transformers
+names=[n for n in dir(transformers) if 'sam' in n.lower()]
+print('SAM names:', names)
+" 2>&1 | tail -10
+echo '=== check mask generation utils ==='
+.venv/bin/python -c "
+from transformers.models.sam2 import image_processing_sam2 as ip
+print([n for n in dir(ip) if 'Mask' in n or 'mask' in n])
+" 2>&1 | tail -6

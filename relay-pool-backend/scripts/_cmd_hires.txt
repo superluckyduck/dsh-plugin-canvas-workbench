@@ -1,0 +1,18 @@
+cd /home/ubuntu/relay-pool
+cat > /tmp/testhi.py <<'PY'
+import sys, base64, time
+sys.path.insert(0,'/home/ubuntu/relay-pool')
+import services.psd_split as ps
+img='/home/ubuntu/relay-pool/data/images/2026/12/01/1796116077_6e97b35a702951a6014c6385ea8414b6.png'
+b64='data:image/png;base64,'+base64.b64encode(open(img,'rb').read()).decode()
+ps.SIZE=1600
+t=time.time()
+try:
+    r=ps.export_psd_split([b64], '/home/ubuntu/relay-pool/data/files/split_poc/cat_hi', 'hi', grid=16, score=0.75, minarea=0.005)
+    print('RESULT elements',r.element_count,'sec',round(time.time()-t,1), flush=True)
+except Exception as e:
+    import traceback; traceback.print_exc()
+PY
+nohup .venv/bin/python /tmp/testhi.py > /tmp/testhi.out 2>&1 &
+echo $! > /tmp/testhi.pid
+echo "PID=$(cat /tmp/testhi.pid)"

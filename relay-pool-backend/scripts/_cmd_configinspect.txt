@@ -1,0 +1,9 @@
+cd /home/ubuntu/relay-pool && .venv/bin/python - <<'PY'
+import json
+c=json.load(open('config.json'))
+print('top keys:', sorted(c.keys()))
+for k in c:
+    if 'base' in k.lower() or 'proxy' in k.lower() or 'auth' in k.lower():
+        print(k, '=', repr(c[k])[:300])
+print('proxy_runtime=', repr(c.get('proxy_runtime'))[:500])
+PY

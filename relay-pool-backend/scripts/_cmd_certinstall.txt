@@ -1,0 +1,6 @@
+set -e
+export DEBIAN_FRONTEND=noninteractive
+sudo apt-get update -qq
+sudo apt-get install -y -qq certbot
+which certbot
+certbot --version

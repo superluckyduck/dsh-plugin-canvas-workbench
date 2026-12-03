@@ -1,0 +1,7 @@
+cd /home/ubuntu/relay-pool
+IMG=/home/ubuntu/relay-pool/data/images/2026/12/01/1796104053_0a21ff9de65e2509d08a29cf4de1b8ef.png
+nohup .venv/bin/python sam_autosplit.py --input "$IMG" --name apple_sam --grid 12 > /tmp/samrun.out 2>&1 &
+echo $! > /tmp/samrun.pid
+echo "PID=$(cat /tmp/samrun.pid)"
+sleep 3
+tail -8 /tmp/samrun.out 2>/dev/null

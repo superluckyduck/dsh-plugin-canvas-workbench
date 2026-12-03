@@ -1,0 +1,18 @@
+set -e
+cd /home/ubuntu/relay-pool
+cp config.json /tmp/relay-config-new.json
+.venv/bin/python - <<'PY'
+import json
+p='/tmp/relay-config-new.json'
+c=json.load(open(p))
+c['base_url']='https://moreimage.lucky996.online'
+json.dump(c,open(p,'w'),ensure_ascii=False,indent=2)
+print('new base_url =', c['base_url'])
+PY
+echo '=== POST settings ==='
+curl -s -o /tmp/settings-resp.json -w 'settings:%{http_code}\n' --max-time 15 -X POST -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' -H 'Content-Type: application/json' --data @/tmp/relay-config-new.json 'http://127.0.0.1:38651/api/settings'
+head -c 300 /tmp/settings-resp.json; echo
+echo '=== GET settings ==='
+curl -s --max-time 15 -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' 'http://127.0.0.1:38651/api/settings' | .venv/bin/python -c 'import json,sys; c=json.load(sys.stdin); cfg=c.get("config",c); print("base_url =", cfg.get("base_url"))'
+echo '=== generated image URL sample ==='
+curl -s --max-time 15 -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' 'http://127.0.0.1:38651/api/images' | .venv/bin/python -c 'import json,sys; d=json.load(sys.stdin); items=d.get("items",d) if isinstance(d,dict) else d; print("count =",len(items)); print("sample =",items[0].get("url") if items else "none"); print("thumb =",items[0].get("thumbnail_url") if items else "none")'

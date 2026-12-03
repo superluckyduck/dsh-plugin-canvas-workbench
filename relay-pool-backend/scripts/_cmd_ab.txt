@@ -1,0 +1,45 @@
+cd /home/ubuntu/relay-pool; cat > /tmp/ab_upload.py <<'PYEOF'
+import sys, json, base64, io
+sys.path.insert(0,'/home/ubuntu/relay-pool')
+from services.openai_backend_api import OpenAIBackendAPI
+from services import account_service
+from curl_cffi import requests
+from PIL import Image
+
+# 取一个正常账号 token
+accts=json.load(open('/home/ubuntu/relay-pool/data/accounts.json'))
+tok=None
+for a in accts:
+    if a.get('status')=='正常' and a.get('access_token'):
+        tok=a['access_token']; print('using acct',a.get('email')); break
+assert tok
+backend=OpenAIBackendAPI(access_token=tok)
+backend._bootstrap()
+reqs=backend._get_chat_requirements()
+
+# 构造 1.2MB PNG
+import random
+img=Image.new('RGB',(1200,1200),(200,100,50))
+buf=io.BytesIO(); img.save(buf,format='PNG'); data=buf.getvalue()
+print('image bytes',len(data))
+
+# step1 拿 upload_url
+path='/backend-api/files'
+r=backend.session.post(backend.base_url+path,headers=backend._headers(path,{'Content-Type':'application/json','Accept':'application/json'}),json={'file_name':'ab.png','file_size':len(data),'use_case':'multimodal','width':1200,'height':1200},timeout=60)
+print('step1',r.status_code)
+meta=r.json(); url=meta['upload_url']; print('upload_url host',url.split('/')[2])
+hdr={'Content-Type':'image/png','x-ms-blob-type':'BlockBlob','x-ms-version':'2020-04-08','User-Agent':backend.user_agent,'Accept':'*/*'}
+
+def test(name, **kw):
+    try:
+        rr=requests.put(url,headers=hdr,data=data,timeout=40,**kw)
+        print(name,'=> status',rr.status_code,'len',len(rr.content))
+    except Exception as e:
+        print(name,'=> ERR',type(e).__name__,str(e)[:120])
+
+test('h1_proxy', impersonate='chrome110', http_version='v1', proxy='http://127.0.0.1:7890')
+test('h1_direct', impersonate='chrome110', http_version='v1', proxy=None)
+test('h2_direct', impersonate='chrome110', proxy=None)
+test('h1_direct_noimp', http_version='v1', proxy=None)
+PYEOF
+.venv/bin/python /tmp/ab_upload.py 2>&1 | head -40

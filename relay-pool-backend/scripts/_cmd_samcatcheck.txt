@@ -1,0 +1,1 @@
+echo '=== proc ==='; ps -p $(cat /tmp/samcat.pid 2>/dev/null) -o pid,etime,%cpu,%mem 2>/dev/null || echo no-proc; echo '=== out ==='; cat /tmp/samcat.out 2>/dev/null | tail -12; echo '=== products ==='; ls -la /home/ubuntu/relay-pool/data/files/split_poc/cat_sam* 2>/dev/null

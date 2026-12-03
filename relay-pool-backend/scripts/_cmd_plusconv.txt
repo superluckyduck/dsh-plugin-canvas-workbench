@@ -1,0 +1,13 @@
+cd /home/ubuntu/relay-pool; cat > /tmp/plus_conv.py <<'PY'
+import sys,json
+sys.path.insert(0,'/home/ubuntu/relay-pool')
+from services.openai_backend_api import OpenAIBackendAPI
+a=json.load(open('data/accounts.json'))
+tok=[i['access_token'] for i in a if i.get('type')=='plus' and i.get('status')=='正常'][0]
+b=OpenAIBackendAPI(tok); b._bootstrap(); b._get_chat_requirements()
+r=b.session.get(b.base_url+'/backend-api/conversations?limit=10',headers=b._editable_browser_headers('/backend-api/conversations',''),timeout=60)
+print('LIST',r.status_code,flush=True)
+for it in r.json().get('items',[])[:10]:
+    print('CONV',it.get('id'),it.get('create_time'),(it.get('title') or '')[:70],flush=True)
+PY
+timeout 120 .venv/bin/python /tmp/plus_conv.py 2>&1 | head -30

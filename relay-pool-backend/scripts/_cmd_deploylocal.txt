@@ -1,0 +1,1 @@
+cd /home/ubuntu/relay-pool; cp services/local_psd.py services/local_psd.py.bak-none 2>/dev/null; echo '=== upload local_psd.py ==='; ls -la services/local_psd.py 2>/dev/null || echo MISSING

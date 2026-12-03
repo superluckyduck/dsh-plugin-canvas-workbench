@@ -1,0 +1,1 @@
+echo '=== proc ==='; ps -eo pid,etime,pcpu,pmem,comm | grep -w $(cat /tmp/samcat3.pid 2>/dev/null) 2>/dev/null || echo no-proc; echo '=== out ==='; tail -20 /tmp/samcat3.out 2>/dev/null; echo '=== files ==='; ls -la /home/ubuntu/relay-pool/data/files/split_poc/cat_sam3_sam.psd /home/ubuntu/relay-pool/data/files/split_poc/cat_sam3_sam_preview.png 2>/dev/null || true

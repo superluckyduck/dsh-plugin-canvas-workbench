@@ -1,0 +1,1 @@
+cd /home/ubuntu/relay-pool; sed -i "s/'背景'/'Background'/g; s/'图层1'/'Layer1'/g; s/z.writestr('背景.png'/z.writestr('Background.png'/" /tmp/psd_local_test.py; .venv/bin/python /tmp/psd_local_test.py 2>&1 | tail -12

@@ -1,0 +1,19 @@
+cd /home/ubuntu/relay-pool
+cp services/editable_file_task_service.py services/editable_file_task_service.py.bak-split-20261202
+.venv/bin/python - <<'PY'
+from pathlib import Path
+p = Path('services/editable_file_task_service.py')
+s = p.read_text()
+old_imp = 'from services.local_psd import export_psd_local'
+new_imp = 'from services.psd_split import export_psd_split'
+assert s.count(old_imp) == 1, ('import count', s.count(old_imp))
+s = s.replace(old_imp, new_imp)
+old_call = 'result = export_psd_local(base64_images, output_dir) if kind == "psd" else backend.export_ppt_zip(base64_images, prompt, output_dir)'
+new_call = 'result = export_psd_split(base64_images, output_dir) if kind == "psd" else backend.export_ppt_zip(base64_images, prompt, output_dir)'
+assert s.count(old_call) == 1, ('call count', s.count(old_call))
+s = s.replace(old_call, new_call)
+p.write_text(s)
+import ast; ast.parse(s)
+print('WIRE_OK import=1 call=1 AST_OK')
+PY
+grep -n 'psd_split\|export_psd_split\|export_psd_local' services/editable_file_task_service.py

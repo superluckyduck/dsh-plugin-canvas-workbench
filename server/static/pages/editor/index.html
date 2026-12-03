@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>局部编辑 · Canvas Workbench</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/shared/theme.css">
+  <link rel="stylesheet" href="/pages/editor/editor.css">
+</head>
+<body>
+  <header class="cw-topbar"></header>
+
+  <div class="ed-workspace">
+    <!-- Left Controls -->
+    <aside class="ed-controls">
+      <div class="ed-controls-scroll">
+      <div class="ed-section">
+        <div class="ed-section-title">01 · 上游与模型</div>
+        <div id="edUpstreamMount"></div>
+      </div>
+
+      <div class="ed-section">
+        <div class="ed-section-title">02 · 修改指令</div>
+        <textarea id="edPrompt" rows="6" placeholder="例如：把选中的衬衫改成米白色丝绸材质，保留褶皱与光影。"></textarea>
+        <div class="ed-chip-row" id="edExampleChips"></div>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn sm" id="edPolishBtn" style="flex:1">✨ 润色指令</button>
+          <button type="button" class="btn sm" id="edPromptClear">清空</button>
+        </div>
+      </div>
+
+      <div class="ed-section">
+        <div class="ed-section-title">03 · 选区</div>
+        <div class="ed-tools" role="group" aria-label="选区工具">
+          <button type="button" class="ed-tool active" data-tool="none">指针</button>
+          <button type="button" class="ed-tool" data-tool="rect">矩形</button>
+          <button type="button" class="ed-tool" data-tool="brush">画笔</button>
+          <button type="button" class="ed-tool" data-tool="polygon">多边形</button>
+        </div>
+        <div class="ed-sel-meta" id="edSelMeta">未选择区域。用矩形或画笔框出要修改的对象。</div>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn sm" id="edSelClear" style="flex:1">清除选区</button>
+          <button type="button" class="btn sm" id="edSelUndo" disabled>撤销</button>
+        </div>
+        <label class="ed-check"><input type="checkbox" id="edMaskToggle" checked> 发送标注图给模型（推荐）</label>
+      </div>
+
+      <div class="ed-section">
+        <div class="ed-section-title">04 · 输出</div>
+        <div class="field">
+          <label>画幅比例</label>
+          <select id="edRatio">
+            <option value="1:1">1:1</option>
+            <option value="3:4" selected>3:4</option>
+            <option value="4:3">4:3</option>
+            <option value="2:3">2:3</option>
+            <option value="3:2">3:2</option>
+            <option value="9:16">9:16</option>
+            <option value="16:9">16:9</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>补充要求（可选）</label>
+          <textarea id="edExtra" rows="2" placeholder="如：保持原图色调一致，不要改变背景。"></textarea>
+        </div>
+      </div>
+      </div>
+
+      <div class="ed-actions">
+        <button type="button" class="btn lg primary wide" id="edGenerateBtn">✳ 局部重绘</button>
+        <button type="button" class="btn wide" id="edUploadBtn">上传 / 替换图片</button>
+        <input type="file" id="edUploadFile" accept="image/jpeg,image/png,image/webp" hidden>
+      </div>
+    </aside>
+
+    <!-- Center Stage -->
+    <main class="ed-stage">
+      <div class="ed-stage-head">
+        <span class="badge" id="edStageBadge">无图片</span>
+        <span style="font-size:12px;color:var(--ink-2)" id="edStageSize"></span>
+        <span class="cw-spacer"></span>
+        <button type="button" class="btn sm" id="edZoomFit" title="适应窗口">适应</button>
+        <button type="button" class="btn sm" id="edDownload" disabled>下载</button>
+      </div>
+
+      <div class="ed-stage-body" id="edStageBody">
+        <div class="ed-empty" id="edEmpty">
+          <div class="ed-empty-art">✦</div>
+          <h2>先生成或上传一张图，<br>再改变其中任何一部分。</h2>
+          <p>上传照片后，用矩形或画笔框出对象，再告诉模型要改成什么。</p>
+          <div style="display:flex;gap:8px;justify-content:center;margin-top:14px">
+            <button type="button" class="btn primary" id="edEmptyUpload">上传照片</button>
+            <button type="button" class="btn" id="edEmptyGen">直接文生图</button>
+          </div>
+        </div>
+
+        <div class="ed-canvas-wrap" id="edCanvasWrap" hidden>
+          <div class="ed-canvas-frame" id="edCanvasFrame">
+            <img id="edImage" alt="待编辑图片">
+            <canvas id="edOverlay" aria-label="选区标注层"></canvas>
+            <div class="ed-loading" id="edLoading" hidden>
+              <span class="ed-spinner"></span>
+              <span id="edLoadingText">正在重绘…</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ed-stage-foot">
+        <span id="edHint">提示：选中区域时会把标注图一并发送给模型。</span>
+        <span id="edRunState">就绪</span>
+      </div>
+      <div class="ed-err-box" id="edErrBox" hidden></div>
+    </main>
+
+    <!-- Right: Versions -->
+    <aside class="ed-versions">
+      <div class="ed-versions-head">
+        <strong>本会话版本</strong>
+        <span class="badge" id="edVersionCount">0</span>
+      </div>
+      <div class="ed-version-list" id="edVersionList">
+        <div class="ed-version-empty">每次生成都会成为一个版本。<br>点选任意版本可回到该状态。</div>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module" src="/pages/editor/editor.js"></script>
+</body>
+</html>

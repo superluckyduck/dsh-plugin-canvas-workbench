@@ -1,0 +1,23 @@
+cd /home/ubuntu/relay-pool; cat > /tmp/e2e_psd_local.py <<'PY'
+import base64, glob, os, json, urllib.request, time
+KEY='sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP'; BASE='http://127.0.0.1:38651'
+f=sorted(glob.glob('/home/ubuntu/relay-pool/data/images/**/*.png',recursive=True),key=os.path.getsize)[0]
+b64='data:image/png;base64,'+base64.b64encode(open(f,'rb').read()).decode()
+def api(path,data=None):
+    h={'Authorization':'Bearer '+KEY,'Content-Type':'application/json'}
+    req=urllib.request.Request(BASE+path,headers=h,data=json.dumps(data).encode() if data is not None else None)
+    return json.load(urllib.request.urlopen(req,timeout=30))
+r=api('/v1/psd/generations',{'client_task_id':'e2e-local-'+str(int(time.time())),'prompt':'把猫保留背景换星空','base64_images':[b64]})
+print('SUBMIT',json.dumps(r,ensure_ascii=False)[:300],flush=True)
+tid=(r.get('items') or [r])[0].get('id') if isinstance(r,dict) else None
+tid=tid or r.get('id') or r.get('taskId')
+print('TASKID',tid,flush=True)
+for i in range(24):
+    time.sleep(2)
+    d=api('/v1/editable-file-tasks?ids='+str(tid))
+    t=(d.get('items') or [None])[0]
+    if not t: continue
+    print('poll',i,t.get('status'),'err=',t.get('error'),'result=',str(t.get('result'))[:200],flush=True)
+    if t.get('status') in ('success','error'): break
+PY
+timeout 90 .venv/bin/python /tmp/e2e_psd_local.py 2>&1 | grep -v storage | tail -20

@@ -1,0 +1,9 @@
+cd /home/ubuntu/relay-pool; echo '=== timeout config ==='; grep -nE 'EDITABLE_FILE_TIMEOUT_SECS|EDITABLE_FILE_POLL_INTERVAL_SECS|EDITABLE_FILE_MODEL' services/openai_backend_api.py | head; echo '=== thread alive / stack ==='; sudo timeout 10 .venv/bin/python - <<'PY' 2>&1 | head -40
+import sys, threading
+sys.path.insert(0,'/home/ubuntu/relay-pool')
+for t in threading.enumerate():
+    pass
+import os
+# find psd thread via py-spy if available
+PY
+echo '=== psd_e2e tail ==='; tail -8 /tmp/psd_e2e.out

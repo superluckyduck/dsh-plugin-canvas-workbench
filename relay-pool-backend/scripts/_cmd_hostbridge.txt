@@ -1,0 +1,1 @@
+curl -s -o /dev/null -w 'host-bridge:%{http_code} time:%{time_total}\n' --max-time 8 -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' 'http://172.18.0.1:38651/v1/models' || true

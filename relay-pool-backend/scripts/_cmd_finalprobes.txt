@@ -1,0 +1,12 @@
+IMG='image-thumbnails/2026/12/01/1796104053_0a21ff9de65e2509d08a29cf4de1b8ef.png'
+echo '=== thumbnails ==='
+curl -s -o /dev/null -w 'thumb:%{http_code} type:%{content_type} bytes:%{size_download}\n' --max-time 15 "https://moreimage.lucky996.online/$IMG" || true
+echo '=== login keys ==='
+curl -s -o /dev/null -w 'new-key-login:%{http_code}\n' --max-time 10 -X POST -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' 'https://moreimage.lucky996.online/relay/auth/login' || true
+curl -s -o /dev/null -w 'old-key-login:%{http_code}\n' --max-time 10 -X POST -H 'Authorization: Bearer sk-adminMHMpu4rJIbFduN7wTghstAg7xpjO8fd4qwSsrKdCeV' 'https://moreimage.lucky996.online/relay/auth/login' || true
+echo '=== api through UI prefix ==='
+curl -s -o /dev/null -w 'api-users-new:%{http_code}\n' --max-time 10 -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' 'https://moreimage.lucky996.online/relay/api/auth/users' || true
+curl -s -o /dev/null -w 'api-images-root:%{http_code}\n' --max-time 10 -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' 'https://moreimage.lucky996.online/api/images' || true
+echo '=== services ==='
+systemctl is-active mihomo.service relay-pool.service
+docker ps --format '{{.Names}} {{.Status}}' | grep worldnovel-nginx || true

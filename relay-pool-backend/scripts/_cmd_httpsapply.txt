@@ -1,0 +1,28 @@
+set -e
+NGINX_CONF=/home/ubuntu/worldnovel/deploy/production/nginx/worldnovel.conf
+CERT_DIR=/home/ubuntu/worldnovel/deploy/production/nginx/certs
+LE=/etc/letsencrypt/live/moreimage.lucky996.online
+echo '=== copy certs ==='
+sudo -n cp "$LE/fullchain.pem" "$CERT_DIR/moreimage-fullchain.pem"
+sudo -n cp "$LE/privkey.pem" "$CERT_DIR/moreimage-privkey.pem"
+sudo -n chmod 644 "$CERT_DIR/moreimage-fullchain.pem" "$CERT_DIR/moreimage-privkey.pem"
+ls -l "$CERT_DIR/moreimage-fullchain.pem" "$CERT_DIR/moreimage-privkey.pem"
+echo '=== restore original + append HTTPS config ==='
+BAK=$(ls -1t "$NGINX_CONF".bak-moreimage-* | head -1)
+echo "backup: $BAK"
+sudo -n cp -a "$BAK" "$NGINX_CONF"
+cat /home/ubuntu/moreimage-final.conf | sudo -n tee -a "$NGINX_CONF" >/dev/null
+wc -c "$NGINX_CONF"
+echo '=== nginx test ==='
+docker exec worldnovel-nginx nginx -t 2>&1
+echo '=== reload ==='
+docker exec worldnovel-nginx nginx -s reload 2>&1 || true
+sleep 1
+echo '=== HTTPS probes ==='
+curl -s -o /dev/null -w 'http-redirect:%{http_code} loc:%{redirect_url}\n' --max-time 8 'http://moreimage.lucky996.online/' || true
+curl -s -o /dev/null -w 'https-noauth:%{http_code}\n' --max-time 8 'https://moreimage.lucky996.online/relay/' || true
+curl -s -o /dev/null -w 'https-auth:%{http_code}\n' --max-time 8 -u 'relayadmin:buxton6719Aa1!' 'https://moreimage.lucky996.online/relay/' || true
+curl -s -o /dev/null -w 'https-models:%{http_code}\n' --max-time 8 -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' 'https://moreimage.lucky996.online/v1/models' || true
+curl -s -o /dev/null -w 'https-login:%{http_code}\n' --max-time 8 -X POST -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' 'https://moreimage.lucky996.online/relay/auth/login' || true
+echo '=== worldnovel intact ==='
+curl -s -o /dev/null -w 'worldnovel:%{http_code}\n' --max-time 8 'https://worldnovel.lucky996.online/' || true

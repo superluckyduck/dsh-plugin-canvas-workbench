@@ -1,0 +1,5 @@
+cd /home/ubuntu/relay-pool; echo '=== account type/status ==='; .venv/bin/python -c "
+import json
+a=json.load(open('data/accounts.json'))
+for i in a: print(i.get('email'),'| type=',i.get('type'),'| status=',i.get('status'))
+"; echo '=== real user psd task detail ==='; curl -s -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' 'http://127.0.0.1:38651/v1/editable-file-tasks?ids=1796118761382-8fc0a55f9d6018' | python3 -c 'import sys,json;d=json.load(sys.stdin);[print({k:x.get(k) for k in ("id","status","account_email","error","elapsed_seconds","progress","created_at")}) for x in d.get("items",[])]' 2>/dev/null; echo '=== editable plan const ==='; grep -rn 'EDITABLE_FILE_PLAN_TYPES\|EDITABLE_FILE_MODEL\|EDITABLE_FILE_THINKING_EFFORT' services/ config* 2>/dev/null | head; echo '=== e2e script submit ==='; sed -n '1,60p' /tmp/psd_e2e.py 2>/dev/null

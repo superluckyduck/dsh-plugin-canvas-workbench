@@ -1,0 +1,1 @@
+echo '=== proc ==='; ps -p $(cat /tmp/split_poc.pid 2>/dev/null) -o pid,etime,%cpu,%mem,cmd 2>/dev/null || echo no-proc; echo '=== out ==='; cat /tmp/split_poc.out 2>/dev/null | tail -10; echo '=== products ==='; ls -la /home/ubuntu/relay-pool/data/files/split_poc/ 2>/dev/null

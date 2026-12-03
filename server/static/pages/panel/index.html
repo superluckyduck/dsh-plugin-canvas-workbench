@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>面板生图 · Canvas Workbench</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/shared/theme.css">
+  <link rel="stylesheet" href="/pages/panel/panel.css">
+</head>
+<body>
+  <header class="cw-topbar"></header>
+
+  <div class="pn-workspace">
+    <!-- ======== Left: guided steps ======== -->
+    <aside class="pn-rail">
+      <div class="pn-rail-scroll">
+
+        <!-- Step 1 -->
+        <section class="pn-step" data-step="1">
+          <header class="pn-step-head">
+            <span class="pn-step-no">1</span>
+            <div>
+              <div class="pn-step-title">写内容</div>
+              <div class="pn-step-sub">想说什么，一张图讲一件事</div>
+            </div>
+            <span class="pn-step-caret">▾</span>
+          </header>
+          <div class="pn-step-body">
+            <label class="pn-label">标题 <span class="pn-opt">（可选，会出现在图上）</span></label>
+            <input type="text" id="pnTitle" placeholder="例：秋日通勤穿搭指南">
+            <label class="pn-label">正文 / 要点</label>
+            <textarea id="pnCopy" rows="5" placeholder="写清要表达的 3–5 个要点；也可以粘贴整篇文案，再用「拆分分镜」切成多张。"></textarea>
+            <div class="pn-examples" id="pnCopyExamples">
+              <button type="button" class="pn-chip" data-ex="秋日通勤穿搭：三套大地色搭配，通勤与约会都能穿。">秋日穿搭</button>
+              <button type="button" class="pn-chip" data-ex="手账贴纸套装：早餐日记、花店、野餐日三种主题，透明背景。">贴纸套装</button>
+              <button type="button" class="pn-chip" data-ex="咖啡店新品：燕麦拿铁，主打低糖与回甘，第二杯半价。">产品宣传</button>
+            </div>
+            <div class="pn-row">
+              <button type="button" class="btn sm" id="pnPolishBtn">✨ 润色文案</button>
+              <button type="button" class="btn sm" id="pnSplitBtn">✂ 拆分分镜</button>
+              <button type="button" class="btn sm" id="pnAnalyseBtn">🤖 帮我分析</button>
+              <button type="button" class="btn sm" id="pnUndoBtn" title="撤回上一次润色 / 分析回填 / 示例替换（Ctrl+Z）" disabled>↩ 撤回</button>
+            </div>
+            <p class="pn-hint">不确定怎么写？让「帮我分析」先追问几句、联网查资料，再把方案填回来。</p>
+          </div>
+        </section>
+
+        <!-- Step 2 -->
+        <section class="pn-step" data-step="2">
+          <header class="pn-step-head">
+            <span class="pn-step-no">2</span>
+            <div>
+              <div class="pn-step-title">选视觉</div>
+              <div class="pn-step-sub">先定画法，再定构图与配色</div>
+            </div>
+            <span class="pn-step-caret">▾</span>
+          </header>
+          <div class="pn-step-body">
+            <label class="pn-label">画法</label>
+            <div class="pn-seg" id="pnMode">
+              <button type="button" class="pn-seg-btn on" data-mode="graphic-text">图文卡片</button>
+              <button type="button" class="pn-seg-btn" data-mode="photo">摄影 / 插画</button>
+            </div>
+
+            <label class="pn-label">风格 <span class="pn-opt" id="pnStyleCount"></span></label>
+            <button type="button" class="pn-pick" id="pnStylePick" data-target="style">
+              <span class="pn-pick-value" id="pnStyleValue">不指定风格</span>
+              <span class="pn-pick-caret">▾</span>
+            </button>
+            <div class="pn-picker" id="pnStylePanel" hidden>
+              <input type="search" class="pn-picker-search" id="pnStyleSearch" placeholder="搜索风格 / 作者，如 doodle、水彩、社论">
+              <div class="pn-picker-list" id="pnStyleList"></div>
+            </div>
+            <p class="pn-hint" id="pnStyleDesc"></p>
+
+            <label class="pn-label">版式 <span class="pn-opt" id="pnLayoutCount"></span></label>
+            <button type="button" class="pn-pick" id="pnLayoutPick" data-target="layout">
+              <span class="pn-pick-value" id="pnLayoutValue">不指定版式</span>
+              <span class="pn-pick-caret">▾</span>
+            </button>
+            <div class="pn-picker" id="pnLayoutPanel" hidden>
+              <input type="search" class="pn-picker-search" id="pnLayoutSearch" placeholder="搜索版式，如 上文下图、九宫格、海报">
+              <div class="pn-picker-list" id="pnLayoutList"></div>
+            </div>
+            <p class="pn-hint" id="pnLayoutDesc"></p>
+
+            <label class="pn-label">配色 <span class="pn-opt" id="pnColorCount"></span></label>
+            <button type="button" class="pn-pick" id="pnColorPick" data-target="color">
+              <span class="pn-pick-value" id="pnColorValue">不指定配色</span>
+              <span class="pn-pick-caret">▾</span>
+            </button>
+            <div class="pn-picker" id="pnColorPanel" hidden>
+              <input type="search" class="pn-picker-search" id="pnColorSearch" placeholder="搜索配色，如 莫兰迪、克莱因蓝">
+              <div class="pn-picker-list" id="pnColorList"></div>
+            </div>
+            <p class="pn-hint" id="pnColorDesc"></p>
+
+            <label class="pn-label">画幅</label>
+            <div class="pn-seg pn-seg-ratio" id="pnRatio">
+              <button type="button" class="pn-seg-btn on" data-ratio="3:4">3:4</button>
+              <button type="button" class="pn-seg-btn" data-ratio="1:1">1:1</button>
+              <button type="button" class="pn-seg-btn" data-ratio="4:3">4:3</button>
+              <button type="button" class="pn-seg-btn" data-ratio="16:9">16:9</button>
+              <button type="button" class="pn-seg-btn" data-ratio="9:16">9:16</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 3 -->
+        <section class="pn-step" data-step="3">
+          <header class="pn-step-head">
+            <span class="pn-step-no">3</span>
+            <div>
+              <div class="pn-step-title">配参考图</div>
+              <div class="pn-step-sub">可选，影响人物 / 服装 / 场景一致性</div>
+            </div>
+            <span class="pn-step-count" id="pnRefCount">0 张</span>
+            <span class="pn-step-caret">▾</span>
+          </header>
+          <div class="pn-step-body">
+            <div class="pn-refs" id="pnRefList"></div>
+            <div class="pn-row">
+              <button type="button" class="btn sm" id="pnRefFromLib">🖼 从素材库选</button>
+              <button type="button" class="btn sm" id="pnRefUpload">＋ 上传</button>
+            </div>
+            <input type="file" id="pnRefFile" accept="image/*" multiple hidden>
+            <label class="pn-label">补充要求 <span class="pn-opt">（可选）</span></label>
+            <textarea id="pnExtra" rows="2" placeholder="例：保留品牌主色 #1D4ED8；不要出现英文水印。"></textarea>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bottom dock: upstream + generate -->
+      <div class="pn-dock">
+        <div id="pnUpstreamMount"></div>
+        <div class="pn-dock-row">
+          <label class="pn-count">
+            张数
+            <select id="pnCount">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="4">4</option>
+            </select>
+          </label>
+          <button type="button" class="btn lg primary" id="pnGenerateBtn" style="flex:1">开始生成</button>
+        </div>
+        <div class="pn-dock-foot">
+          <span id="pnConfigSummary" class="pn-summary">3:4 · 图文卡片</span>
+          <button type="button" class="pn-link" id="pnSaveDraftBtn">存草稿</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======== Right: prompt + results ======== -->
+    <main class="pn-main">
+      <div class="pn-main-head">
+        <div class="pn-main-title">
+          <strong>生成结果</strong>
+          <span class="badge" id="pnJobBadge">空闲</span>
+          <span class="pn-job-hint" id="pnJobHint"></span>
+        </div>
+        <div class="pn-main-actions">
+          <button type="button" class="btn sm" id="pnPromptToggle">提示词</button>
+          <button type="button" class="btn sm" id="pnClearResults">清空</button>
+          <button type="button" class="btn sm" id="pnZipBtn">打包 ZIP</button>
+        </div>
+      </div>
+
+      <section class="pn-prompt" id="pnPromptBox" hidden>
+        <div class="pn-prompt-head">
+          <span>组合后的提示词（可直接改）</span>
+          <div class="pn-row">
+            <button type="button" class="btn sm" id="pnComposeBtn">↻ 重新组合</button>
+            <button type="button" class="btn sm" id="pnCopyPrompt">复制</button>
+          </div>
+        </div>
+        <textarea id="pnPromptPreview" rows="5" placeholder="填写左侧内容后自动组合提示词…"></textarea>
+        <p class="pn-hint" id="pnPromptLockHint" hidden>这是「帮我分析」联网检索后写的提示词，改左侧不会覆盖它。想回到模板拼装，点「重新组合」。</p>
+      </section>
+
+      <div class="pn-results" id="pnResults">
+        <div class="pn-empty">
+          <div class="pn-empty-icon">🖼</div>
+          <p class="pn-empty-title">还没有作品</p>
+          <p class="pn-empty-sub">左侧写一段内容 → 选风格 → 点「开始生成」。<br>生成结果会出现在这里，也可以从「作品与素材」翻历史。</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Analyse chat -->
+  <div class="pn-modal" id="pnAnalyseModal" hidden>
+    <div class="pn-modal-card pn-analyse-card">
+      <header class="pn-modal-head">
+        <strong>帮我分析</strong>
+        <span class="pn-hint">说清你要什么，我会追问 + 联网查资料，最后给你能直接出图的方案</span>
+        <button type="button" class="btn sm" id="pnAnalyseClose">✕</button>
+      </header>
+      <div class="pn-analyse-log" id="pnAnalyseLog"></div>
+      <div class="pn-analyse-foot">
+        <textarea id="pnAnalyseInput" rows="2" placeholder="例：做一张瑞幸咖啡和番茄小说《游戏入侵》联名的杯套图"></textarea>
+        <div class="pn-analyse-actions">
+          <button type="button" class="btn sm" id="pnAnalyseReset">重开</button>
+          <button type="button" class="btn primary" id="pnAnalyseSend">发送</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Library picker -->
+  <div class="pn-modal" id="pnLibModal" hidden>
+    <div class="pn-modal-card">
+      <header class="pn-modal-head">
+        <strong>从素材库选择参考图</strong>
+        <span class="pn-hint" id="pnLibSel">已选 0 张</span>
+        <button type="button" class="btn sm" id="pnLibClose">✕</button>
+      </header>
+      <div class="pn-modal-bar">
+        <div class="pn-lib-tabs" id="pnLibTabs"></div>
+        <input type="search" id="pnLibSearch" placeholder="搜索素材名称 / 标签">
+      </div>
+      <div class="pn-lib-filters">
+        <select id="pnLibCategory" aria-label="按分类筛选"><option value="">全部分类</option></select>
+        <select id="pnLibTag" aria-label="按标签筛选"><option value="">全部标签</option></select>
+      </div>
+      <div class="pn-lib-grid" id="pnLibGrid"></div>
+      <footer class="pn-modal-foot">
+        <button type="button" class="btn sm" id="pnLibLoadMore">加载更多</button>
+        <button type="button" class="btn primary" id="pnLibDone">确定</button>
+      </footer>
+    </div>
+  </div>
+
+  <script type="module" src="/pages/panel/panel.js"></script>
+</body>
+</html>

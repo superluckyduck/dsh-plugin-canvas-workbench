@@ -1,0 +1,1 @@
+echo '=== e2e script done? ==='; tail -4 /tmp/psd_e2e.out; echo '=== authoritative task status ==='; curl -s -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' 'http://127.0.0.1:38651/v1/editable-file-tasks?ids=e2e-psd-1796119079' | head -c 2000

@@ -1,0 +1,8 @@
+cd /home/ubuntu/relay-pool
+.venv/bin/python -c "
+from transformers.image_transforms import IMAGENET_DEFAULT_MEAN, IMAGENET_DEFAULT_STD
+print('MEAN',IMAGENET_DEFAULT_MEAN)
+print('STD',IMAGENET_DEFAULT_STD)
+" 2>&1 | tail -4
+echo '=== check where normalize used in sam2 processing ==='
+grep -n 'do_normalize\|normalize' /home/ubuntu/relay-pool/.venv/lib/python3.13/site-packages/transformers/models/sam2/image_processing_sam2.py | head -15

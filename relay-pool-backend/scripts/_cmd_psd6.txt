@@ -1,0 +1,1 @@
+cd /home/ubuntu/relay-pool; echo '=== all put calls ==='; grep -n '\.put(' services/openai_backend_api.py; echo '=== _upload_editable_base64_image ==='; sed -n '1285,1345p' services/openai_backend_api.py

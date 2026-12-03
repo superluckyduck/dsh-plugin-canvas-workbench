@@ -1,0 +1,2 @@
+cd /home/ubuntu/relay-pool
+grep -rn 'psd/generations\|ppt/generations\|base64_images\|base64Images\|submit_psd' api/ | head -30

@@ -1,0 +1,6 @@
+cd /home/ubuntu/relay-pool; sed -i 's/ColorMode.RGBA/ColorMode.RGB/' /tmp/psd_local_test.py; .venv/bin/python /tmp/psd_local_test.py 2>&1 | tail -15; echo '=== alt: frompil / layers API ==='; .venv/bin/python -c "
+from psd_tools import PSDImage
+from psd_tools.constants import ColorMode
+print('ColorMode members:', [x for x in dir(ColorMode) if not x.startswith('_')])
+print('PSDImage.new sig ok')
+" 2>&1 | tail -5

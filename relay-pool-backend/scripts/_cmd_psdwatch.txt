@@ -1,0 +1,20 @@
+cat > /tmp/psd_watch.py <<'PY'
+import json,time,urllib.request
+KEY='sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP'
+def get():
+    req=urllib.request.Request('http://127.0.0.1:38651/v1/editable-file-tasks?ids=e2e-psd-1796119079',headers={'Authorization':'Bearer '+KEY})
+    return json.load(urllib.request.urlopen(req,timeout=15))
+for i in range(180):  # up to 15 min
+    try:
+        t=(get().get('items') or [None])[0]
+        if t:
+            print(i,t.get('status'),t.get('elapsed_seconds'),t.get('error'),json.dumps(t.get('result'),ensure_ascii=False) if t.get('result') else '',flush=True)
+            if t.get('status') in ('success','error'):
+                break
+    except Exception as e:
+        print(i,'ERR',str(e)[:80],flush=True)
+    time.sleep(5)
+print('WATCH_DONE',flush=True)
+PY
+rm -f /tmp/psd_watch.out; nohup /home/ubuntu/relay-pool/.venv/bin/python /tmp/psd_watch.py > /tmp/psd_watch.out 2>&1 &
+echo "watch pid=$!"

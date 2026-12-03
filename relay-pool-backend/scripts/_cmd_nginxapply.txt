@@ -1,0 +1,24 @@
+set -e
+NGINX_CONF=/home/ubuntu/worldnovel/deploy/production/nginx/worldnovel.conf
+CERT_DIR=/home/ubuntu/worldnovel/deploy/production/nginx/certs
+echo '=== before bytes ==='; wc -c "$NGINX_CONF"; docker exec worldnovel-nginx nginx -t 2>&1 | tail -2
+sudo -n mkdir -p "$CERT_DIR"
+printf 'relayadmin:%s\n' "$(openssl passwd -apr1 'buxton6719Aa1!')" | sudo -n tee "$CERT_DIR/relay.htpasswd" >/dev/null
+sudo -n chmod 644 "$CERT_DIR/relay.htpasswd"
+echo '=== htpasswd bytes ==='; wc -c "$CERT_DIR/relay.htpasswd"
+if ! grep -q 'moreimage.lucky996.online' "$NGINX_CONF"; then
+  sudo -n cp -a "$NGINX_CONF" "$NGINX_CONF.bak-moreimage-$(date +%Y%m%d-%H%M%S)"
+  cat /home/ubuntu/moreimage-http.conf | sudo -n tee -a "$NGINX_CONF" >/dev/null
+  echo 'appended'
+else
+  echo 'already-present'
+fi
+echo '=== after bytes/marker ==='; wc -c "$NGINX_CONF"; grep -n 'moreimage.lucky996.online' "$NGINX_CONF"
+echo '=== nginx test ==='; docker exec worldnovel-nginx nginx -t 2>&1
+echo '=== reload ==='; docker exec worldnovel-nginx nginx -s reload 2>&1 || true
+sleep 1
+echo '=== listen probe ==='; curl -s -o /dev/null -w 'http-root:%{http_code} redirect:%{redirect_url}\n' --max-time 10 http://moreimage.lucky996.online/
+curl -s -o /dev/null -w 'relay-noauth:%{http_code}\n' --max-time 10 http://moreimage.lucky996.online/relay/
+curl -s -o /dev/null -w 'relay-auth:%{http_code}\n' --max-time 10 -u 'relayadmin:buxton6719Aa1!' http://moreimage.lucky996.online/relay/
+curl -s -o /dev/null -w 'models-noauth:%{http_code}\n' --max-time 15 http://moreimage.lucky996.online/v1/models
+curl -s -o /dev/null -w 'models-key:%{http_code}\n' --max-time 15 -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' http://moreimage.lucky996.online/v1/models

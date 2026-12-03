@@ -1,0 +1,19 @@
+cd /home/ubuntu/relay-pool; echo '=== has CurlOpt.HTTP_VERSION ==='; .venv/bin/python -c "from curl_cffi.const import CurlOpt,CurlHttpVersion; print('HTTP_VERSION',hasattr(CurlOpt,'HTTP_VERSION'),'V1_1',CurlHttpVersion.V1_1)"; echo '=== test combos ==='; .venv/bin/python -c "
+from curl_cffi import requests, CurlHttpVersion
+from curl_cffi.const import CurlOpt
+tests = [
+  ('impersonate+curlopt', dict(impersonate='chrome110', curl_options={CurlOpt.HTTP_VERSION: CurlHttpVersion.V1_1})),
+  ('curlopt only', dict(curl_options={CurlOpt.HTTP_VERSION: CurlHttpVersion.V1_1})),
+  ('v1 only', dict(http_version='v1')),
+  ('no impersonate', dict()),
+]
+for name, kw in tests:
+    kw['proxy']='http://127.0.0.1:7890'; kw['timeout']=30
+    try:
+        s = requests.Session(**kw)
+        r = s.get('https://chatgpt.com/cdn-cgi/trace', timeout=30)
+        print(name,'status=',r.status_code,'http_version=',r.http_version)
+        s.close()
+    except Exception as e:
+        print(name,'ERR=',str(e)[:150])
+" 2>&1 | head -30

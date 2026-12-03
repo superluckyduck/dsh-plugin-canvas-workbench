@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>无限画布 · Canvas Workbench</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/shared/theme.css">
+  <link rel="stylesheet" href="/pages/canvas/canvas.css">
+</head>
+<body>
+  <header class="cw-topbar"></header>
+  <div class="cv-workspace">
+    <!-- Left Sidebar: Unified Assets & History -->
+    <aside class="cv-sidebar" id="cvSidebar">
+      <div class="cv-side-tabs">
+        <button type="button" class="active" data-side-tab="assets">素材库</button>
+        <button type="button" data-side-tab="history">历史作品</button>
+      </div>
+
+      <div class="cv-side-pane" id="sideAssets">
+        <div class="cv-side-controls">
+          <div class="cv-lib-pills" id="cvLibPills"></div>
+          <div class="cv-cat-pills" id="cvCatPills" hidden></div>
+          <div style="display:flex;gap:6px">
+            <input type="search" id="cvAssetSearch" placeholder="搜索素材标题、分类、标签…">
+            <button type="button" class="btn sm" id="cvQuickUploadBtn" title="上传图片到当前素材库">＋传图</button>
+            <input type="file" id="cvQuickUploadInput" accept="image/*" multiple hidden>
+          </div>
+        </div>
+        <div class="cv-asset-grid" id="cvAssetGrid"></div>
+        <div class="cv-side-more">
+          <button type="button" class="btn sm wide" id="cvAssetMore" hidden>加载更多</button>
+        </div>
+      </div>
+
+      <div class="cv-side-pane" id="sideHistory" hidden>
+        <div class="cv-side-controls">
+          <div style="display:flex;gap:6px">
+            <input type="search" id="cvHistSearch" placeholder="搜索历史提示词或模型…">
+            <button type="button" class="btn sm" id="cvHistRefresh">↻</button>
+          </div>
+        </div>
+        <div class="cv-asset-grid" id="cvHistGrid"></div>
+      </div>
+    </aside>
+
+    <!-- Center: Infinite Viewport -->
+    <main class="cv-stage" id="cvStage">
+      <div class="cv-viewport" id="cvViewport">
+        <svg class="cv-edges" id="cvEdges"></svg>
+        <div class="cv-nodes" id="cvNodes"></div>
+      </div>
+
+      <div class="cv-empty-hint" id="cvEmptyHint" hidden>
+        <div class="cv-empty-card">
+          <h3>无限节点创作台</h3>
+          <p>从左侧素材库点击/拖入图片或提示词，或点击上方「＋ 生成器节点」连线组合出图。</p>
+          <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+            <button type="button" class="btn primary" id="cvEmptyAddGen">＋ 新建生成器</button>
+            <button type="button" class="btn" id="cvEmptyAddText">＋ 新建提示词</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cv-zoom-bar">
+        <button type="button" class="btn sm" id="cvZoomOut">－</button>
+        <span id="cvZoomLabel">100%</span>
+        <button type="button" class="btn sm" id="cvZoomIn">＋</button>
+        <button type="button" class="btn sm" id="cvZoomFit" title="适应全部内容 (F)">适应</button>
+      </div>
+    </main>
+
+    <!-- Right Inspector -->
+    <aside class="cv-inspector" id="cvInspector">
+      <div id="cvUpstreamMount"></div>
+      <div class="cv-insp-body" id="cvInspBody"></div>
+    </aside>
+  </div>
+
+  <!-- Boards Archive Modal -->
+  <div class="cw-modal-backdrop" id="cvBoardsModal" hidden>
+    <div class="cw-modal" style="max-width:640px">
+      <div class="cw-modal-head">
+        <h2>画布存档</h2>
+        <span class="cw-spacer"></span>
+        <button type="button" class="btn sm ghost" id="cvBoardsClose">✕</button>
+      </div>
+      <div class="cw-modal-body" id="cvBoardsList">加载中…</div>
+    </div>
+  </div>
+
+  <script type="module" src="/pages/canvas/canvas.js"></script>
+</body>
+</html>

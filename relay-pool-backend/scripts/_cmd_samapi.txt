@@ -1,0 +1,9 @@
+cd /home/ubuntu/relay-pool
+.venv/bin/python -c "
+import transformers, inspect
+print('TF', transformers.__version__)
+from transformers import Sam2Model, Sam2Processor, Sam2AutomaticMaskGenerator
+print('Sam2Model OK', Sam2Model)
+print('maskgen sig', inspect.signature(Sam2AutomaticMaskGenerator.__init__))
+" 2>&1 | tail -20
+echo '=== disk free ==='; df -h /home/ubuntu | tail -1

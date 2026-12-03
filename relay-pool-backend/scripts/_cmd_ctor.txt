@@ -1,0 +1,6 @@
+cd /home/ubuntu/relay-pool; echo '=== OpenAIBackendAPI __init__ ==='; grep -n 'def __init__' services/openai_backend_api.py | head -1; sed -n "$(grep -n 'class OpenAIBackendAPI' services/openai_backend_api.py | head -1 | cut -d: -f1),+40p" services/openai_backend_api.py | head -45; echo '=== config proxy_runtime ==='; .venv/bin/python -c "
+import json
+d=json.load(open('config.json'))
+for k in d:
+    if 'proxy' in k.lower(): print(k,'=',json.dumps(d[k],ensure_ascii=False)[:600])
+"

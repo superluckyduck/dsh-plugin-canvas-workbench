@@ -1,0 +1,46 @@
+set -e
+echo '=== prepare final config ==='
+cd /home/ubuntu/mihomo-conf
+cp config-fresh-test.yaml config.yaml
+sed -i 's/^mixed-port: 7891/mixed-port: 7890/' config.yaml
+sed -i "s|^external-controller: '127.0.0.1:9091'|external-controller: '127.0.0.1:9090'|" config.yaml
+grep -n -E 'mixed-port|external-controller|bind-address' config.yaml
+cp fresh-test/geosite.dat /home/ubuntu/mihomo-conf/geosite.dat
+cp fresh-test/geosite.dat /home/ubuntu/mihomo-conf/GeoSite.dat
+cp fresh-test/country.mmdb /home/ubuntu/mihomo-conf/country.mmdb
+rm -f /home/ubuntu/mihomo-conf/geoip.metadb
+echo '=== stop exact test/old pids ==='
+for p in 1068635 1031632; do if kill -0 "$p" 2>/dev/null; then echo "kill $p"; kill "$p"; fi; done
+sleep 2
+echo '=== systemd unit ==='
+sudo tee /etc/systemd/system/mihomo.service >/dev/null <<'EOF'
+[Unit]
+Description=Mihomo Proxy for Relay Pool
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/mihomo-conf
+ExecStart=/home/ubuntu/mihomo-conf/mihomo -f /home/ubuntu/mihomo-conf/config.yaml -d /home/ubuntu/mihomo-conf
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=1048576
+
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl daemon-reload
+sudo systemctl enable mihomo.service
+sudo systemctl restart mihomo.service
+sleep 6
+echo '=== service ==='
+systemctl is-active mihomo.service
+systemctl status mihomo.service --no-pager -l | head -20
+echo '=== listeners ==='
+ss -ltnp | grep -E ':7890|:9090' || true
+echo '=== GPT via 7890 ==='
+curl -x http://127.0.0.1:7890 -s -o /dev/null -w 'chatgpt:%{http_code} time:%{time_total}\n' --max-time 25 https://chatgpt.com
+echo '=== log ==='
+journalctl -u mihomo.service --no-pager -n 15

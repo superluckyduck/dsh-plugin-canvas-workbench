@@ -1,0 +1,31 @@
+cd /home/ubuntu/relay-pool; cp services/editable_file_task_service.py services/editable_file_task_service.py.bak-localpsd-20261201; echo '=== patch import (add after imports) ==='; .venv/bin/python - <<'PY'
+p='services/editable_file_task_service.py'
+s=open(p,encoding='utf-8').read()
+# 1) 加 import
+anchor='from services.openai_backend_api import'
+if 'local_psd' not in s:
+    # 在第一个 from services 导入附近插入
+    lines=s.split('\n')
+    ins=None
+    for i,l in enumerate(lines):
+        if l.startswith('from services.openai_backend_api import') or l.startswith('from services import'):
+            ins=i; break
+    if ins is None:
+        for i,l in enumerate(lines):
+            if l.startswith('from ') and 'services' in l:
+                ins=i+1
+    lines.insert(ins+1, 'from services.local_psd import export_psd_local')
+    s='\n'.join(lines)
+    print('IMPORT_ADDED at line',ins+2)
+# 2) 改 PSD 调用行
+old='result = backend.export_psd_zip(base64_images, prompt, output_dir) if kind == "psd" else backend.export_ppt_zip(base64_images, prompt, output_dir)'
+new='result = export_psd_local(base64_images, output_dir) if kind == "psd" else backend.export_ppt_zip(base64_images, prompt, output_dir)'
+cnt=s.count(old)
+print('CALL_PATTERN_COUNT',cnt)
+if cnt==1:
+    s=s.replace(old,new)
+    print('CALL_REPLACED')
+open(p,'w',encoding='utf-8').write(s)
+import ast; ast.parse(s); print('AST_OK')
+PY
+echo '=== verify ==='; grep -n 'local_psd\|export_psd_local\|export_psd_zip' services/editable_file_task_service.py

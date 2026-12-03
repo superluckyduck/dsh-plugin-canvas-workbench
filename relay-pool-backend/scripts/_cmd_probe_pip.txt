@@ -1,0 +1,1 @@
+echo '=== find uv ==='; find /home/ubuntu /usr/local /root -maxdepth 4 -name uv -type f 2>/dev/null | head; echo '=== ensurepip in venv ==='; cd /home/ubuntu/relay-pool; .venv/bin/python -m ensurepip --version 2>&1 | head -3; echo '=== system python pip ==='; python3 -m pip --version 2>&1 | head -2; echo '=== system python ver ==='; python3 --version

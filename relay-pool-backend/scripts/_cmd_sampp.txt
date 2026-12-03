@@ -1,0 +1,10 @@
+cd /home/ubuntu/relay-pool
+.venv/bin/python -c "
+import inspect, json
+from transformers import Sam2Model
+m=Sam2Model.from_pretrained('/home/ubuntu/relay-pool/models/sam2_torch', local_files_only=True)
+print('gie', inspect.signature(m.get_image_embeddings))
+print('prep size', m.config.image_size if hasattr(m.config,'image_size') else '?')
+" 2>&1 | grep -v 'Loading weights' | tail -6
+echo '=== preprocessor config ==='
+cat /home/ubuntu/relay-pool/models/sam2_torch/preprocessor_config.json | python3 -c "import sys,json; d=json.load(sys.stdin); print({k:d[k] for k in list(d.keys())[:20] if k in ['size','mean','std','do_resize','do_normalize','format','input_data_format']})" 2>/dev/null || head -c 500 /home/ubuntu/relay-pool/models/sam2_torch/preprocessor_config.json

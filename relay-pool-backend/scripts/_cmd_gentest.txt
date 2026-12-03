@@ -1,0 +1,3 @@
+echo '=== image generation E2E via NEW server ==='
+curl -s -o /tmp/gen-resp.json -w 'http:%{http_code} time:%{time_total} bytes:%{size_download}\n' --max-time 150 -X POST -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' -H 'Content-Type: application/json' --data '{"model":"gpt-image-2","prompt":"a simple red apple on a white background, studio photo","n":1,"size":"1024x1024"}' 'https://moreimage.lucky996.online/v1/images/generations' || true
+head -c 800 /tmp/gen-resp.json; echo

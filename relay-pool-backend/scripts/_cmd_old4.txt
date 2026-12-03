@@ -1,0 +1,1 @@
+echo '=== OLD GEO DATA ==='; find /etc/mihomo -maxdepth 2 -type f -printf '%p %s\n' | sort; echo '=== BINARY CACHE LOCATIONS ==='; find /root/.cache /root/.config /opt/mihomo -maxdepth 4 -type f \( -iname '*mmdb*' -o -iname '*.metadb' -o -iname 'geo*.dat' \) -printf '%p %s\n' 2>/dev/null | head -40

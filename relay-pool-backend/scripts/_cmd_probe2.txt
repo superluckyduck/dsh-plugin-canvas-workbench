@@ -1,0 +1,9 @@
+cd /home/ubuntu/relay-pool
+echo '=== get_image_embeddings sig ==='; .venv/bin/python -c "
+import inspect
+from transformers import Sam2Model
+print(inspect.signature(Sam2Model.get_image_embeddings))
+print(inspect.signature(Sam2Model.forward))
+"
+echo '=== vision encoder source ==='; grep -n 'interpolate_pos_encoding\|feat_size\|def forward' .venv/lib/python3.13/site-packages/transformers/models/sam2/modeling_sam2.py | head -30
+echo '=== HF base model size ==='; curl -s "https://huggingface.co/api/models/facebook/sam2-hiera-base-plus?blobs=true" | .venv/bin/python -c "import sys,json; d=json.load(sys.stdin); [print(x['rfilename'],x['size']) for x in d.get('siblings',[]) if 'safetensors' in x['rfilename'] or 'config' in x['rfilename']]" 2>&1 | head -10

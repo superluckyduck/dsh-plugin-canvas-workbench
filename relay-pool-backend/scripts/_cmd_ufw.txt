@@ -1,0 +1,1 @@
+echo '=== ufw ==='; sudo -n ufw status verbose 2>&1 | head -30; echo '=== iptables input head ==='; sudo -n iptables -S INPUT | head -30

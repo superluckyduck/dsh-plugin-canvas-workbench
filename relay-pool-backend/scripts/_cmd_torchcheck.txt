@@ -1,0 +1,1 @@
+echo '=== torch log tail ==='; tail -5 /tmp/pip_torch.log 2>/dev/null; echo '=== deps log tail ==='; tail -5 /tmp/pip_torchdeps.log 2>/dev/null; echo '=== procs ==='; ps -p 1329171,1329172 -o pid,etime,%cpu 2>/dev/null || echo no-proc; echo '=== import check ==='; cd /home/ubuntu/relay-pool; .venv/bin/python -c "import torch; print('TORCH',torch.__version__)" 2>&1 | tail -3

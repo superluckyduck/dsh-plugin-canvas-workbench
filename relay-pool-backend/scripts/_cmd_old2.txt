@@ -1,0 +1,11 @@
+echo "=== OLD SERVER TCP to same nodes ==="; python3 -c "
+import socket
+targets=[('GB-0-01','18.171.206.21',12248),('FR-1-01','51.159.183.76',12620),('US-0-01','3.210.183.114',12006),('DE-2-03','3.127.139.213',12006)]
+for name,ip,port in targets:
+    s=socket.socket(); s.settimeout(6)
+    try:
+        s.connect((ip,port)); print(name,ip,port,'TCP_OK')
+    except Exception as e:
+        print(name,ip,port,'FAIL',type(e).__name__,str(e)[:40])
+    finally: s.close()
+"; echo "=== OLD egress IP ==="; curl --noproxy '*' -s --max-time 10 https://api.ipify.org; echo; echo "=== OLD mihomo through test ==="; curl -x http://127.0.0.1:7890 -s -o /dev/null -w 'chatgpt:%{http_code} time:%{time_total}\n' --max-time 20 https://chatgpt.com

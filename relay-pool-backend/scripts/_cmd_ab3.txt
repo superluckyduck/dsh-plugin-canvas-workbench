@@ -1,0 +1,34 @@
+cd /home/ubuntu/relay-pool; cat > /tmp/ab_upload3.py <<'PYEOF'
+import sys, json, glob, os, traceback
+sys.path.insert(0,'/home/ubuntu/relay-pool')
+from services.openai_backend_api import OpenAIBackendAPI
+from curl_cffi import requests
+def log(*a):
+    print(*a,flush=True)
+try:
+    accts=json.load(open('/home/ubuntu/relay-pool/data/accounts.json'))
+    tok=[a['access_token'] for a in accts if a.get('status')=='正常'][0]
+    backend=OpenAIBackendAPI(access_token=tok); backend._bootstrap(); backend._get_chat_requirements()
+    f=sorted(glob.glob('/home/ubuntu/relay-pool/data/images/**/*.png',recursive=True),key=os.path.getsize,reverse=True)[0]
+    data=open(f,'rb').read(); log('FILE',os.path.basename(f),'BYTES',len(data))
+    path='/backend-api/files'
+    r=backend.session.post(backend.base_url+path,headers=backend._headers(path,{'Content-Type':'application/json','Accept':'application/json'}),json={'file_name':'big.png','file_size':len(data),'use_case':'multimodal','width':1254,'height':1254},timeout=60)
+    meta=r.json(); url=meta['upload_url']; log('STEP1',r.status_code,'HOST',url.split('/')[2])
+    hdr={'Content-Type':'image/png','x-ms-blob-type':'BlockBlob','x-ms-version':'2020-04-08','User-Agent':backend.user_agent,'Accept':'*/*'}
+    # 1) exact code shape: shared impersonate session + http_version=v1 (proxy on)
+    try:
+        rr=backend.session.put(url,headers=hdr,data=data,timeout=45,http_version='v1')
+        log('A_codesim_h1_proxy =>',rr.status_code)
+    except Exception as e: log('A_codesim_h1_proxy => ERR',type(e).__name__,str(e)[:100])
+    # 2) fresh session, h1, DIRECT (no proxy)
+    try:
+        s=requests.Session(impersonate='chrome110')
+        rr=s.put(url,headers=hdr,data=data,timeout=45,http_version='v1')
+        log('B_fresh_h1_direct =>',rr.status_code)
+    except Exception as e: log('B_fresh_h1_direct => ERR',type(e).__name__,str(e)[:100])
+    log('DONE')
+except Exception as e:
+    log('FATAL',type(e).__name__,str(e)[:200]); traceback.print_exc()
+PYEOF
+rm -f /tmp/ab3.out; nohup .venv/bin/python /tmp/ab_upload3.py > /tmp/ab3.out 2>&1 &
+echo "started pid=$!"

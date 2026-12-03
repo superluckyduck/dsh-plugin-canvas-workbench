@@ -1,0 +1,4 @@
+F=/home/ubuntu/relay-pool/.venv/lib/python3.13/site-packages/transformers/models/sam2/image_processing_sam2.py
+echo '=== call normalize ==='; grep -n 'image_mean\|image_std\|normalize(' $F | head -20
+echo '=== IMAGENET consts ==='; grep -rn 'IMAGENET_DEFAULT_MEAN\s*=\|IMAGENET_DEFAULT_STD\s*=' /home/ubuntu/relay-pool/.venv/lib/python3.13/site-packages/transformers/image_transforms.py 2>/dev/null | head -4
+echo '=== processor normalize call context ==='; grep -n 'mean=\|std=' $F | head -10

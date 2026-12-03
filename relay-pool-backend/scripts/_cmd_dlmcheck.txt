@@ -1,0 +1,1 @@
+echo '=== model files ==='; ls -la /home/ubuntu/relay-pool/models/ 2>/dev/null; echo '=== curl proc ==='; pgrep -af 'curl.*onnx' | head -5 || echo no-curl; echo '=== any ssh/dl proc ==='; ps aux | grep -E 'ssh_run_no|curl' | grep -v grep | head -5

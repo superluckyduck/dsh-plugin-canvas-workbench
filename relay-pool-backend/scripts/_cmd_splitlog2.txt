@@ -1,0 +1,1 @@
+sudo journalctl -u relay-pool --since '3 min ago' --no-pager 2>/dev/null | grep -E '\[cand\]|\[split\]' | tail -20

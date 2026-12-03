@@ -1,0 +1,13 @@
+set -e
+NGINX_CONF=/home/ubuntu/worldnovel/deploy/production/nginx/worldnovel.conf
+BAK=$(ls -1t "$NGINX_CONF".bak-moreimage-* | head -1)
+sudo -n cp -a "$BAK" "$NGINX_CONF"
+cat /home/ubuntu/moreimage-final.conf | sudo -n tee -a "$NGINX_CONF" >/dev/null
+echo '=== test ==='; docker exec worldnovel-nginx nginx -t 2>&1
+echo '=== reload ==='; docker exec worldnovel-nginx nginx -s reload 2>&1 || true
+sleep 1
+echo '=== probes ==='
+curl -s -o /dev/null -w 'new-h2:%{http_code} ver:%{http_version}\n' --http2 --max-time 10 -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' 'https://moreimage.lucky996.online/v1/models' || true
+curl -s -o /dev/null -w 'new-h1:%{http_code} ver:%{http_version}\n' --http1.1 --max-time 10 -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' 'https://moreimage.lucky996.online/v1/models' || true
+echo '=== worldnovel h2 preserved ==='
+curl -s -o /dev/null -w 'worldnovel-h2:%{http_code} ver:%{http_version}\n' --http2 --max-time 10 'https://worldnovel.lucky996.online/' || true

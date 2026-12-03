@@ -1,0 +1,13 @@
+echo '=== recent image task logs ==='; sudo journalctl -u relay-pool --since '2 min ago' --no-pager 2>/dev/null | grep -iE 'image_stream|image_upload|edits|upload_url|image_stream_fail|image_stream_ok|image_generation' | tail -20
+echo '=== newest task status ==='; cd /home/ubuntu/relay-pool; .venv/bin/python - <<'PY'
+import json,urllib.request
+# read task list via local API with admin key
+req=urllib.request.Request('http://127.0.0.1:38651/api/image-tasks',headers={'Authorization':'Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP'})
+try:
+    d=json.load(urllib.request.urlopen(req,timeout=10))
+    items=d if isinstance(d,list) else d.get('items',d.get('tasks',[]))
+    for t in items[:4]:
+        print({k:t.get(k) for k in ('id','status','mode','progress','error','duration_ms','created_at')})
+except Exception as e:
+    print('ERR',e)
+PY

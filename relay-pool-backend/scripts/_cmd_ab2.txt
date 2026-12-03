@@ -1,0 +1,35 @@
+cd /home/ubuntu/relay-pool; echo '=== find large images ==='; find data/images -name '*.png' -size +500k -printf '%s %p\n' 2>/dev/null | sort -rn | head -5; cat > /tmp/ab_upload2.py <<'PYEOF'
+import sys, json
+sys.path.insert(0,'/home/ubuntu/relay-pool')
+from services.openai_backend_api import OpenAIBackendAPI
+from curl_cffi import requests
+import glob, os
+
+accts=json.load(open('/home/ubuntu/relay-pool/data/accounts.json'))
+tok=[a['access_token'] for a in accts if a.get('status')=='正常'][0]
+backend=OpenAIBackendAPI(access_token=tok)
+backend._bootstrap(); backend._get_chat_requirements()
+
+# 真实大图
+f=sorted(glob.glob('/home/ubuntu/relay-pool/data/images/**/*.png',recursive=True),key=os.path.getsize,reverse=True)[0]
+data=open(f,'rb').read(); print('file',os.path.basename(f),'bytes',len(data))
+path='/backend-api/files'
+r=backend.session.post(backend.base_url+path,headers=backend._headers(path,{'Content-Type':'application/json','Accept':'application/json'}),json={'file_name':'big.png','file_size':len(data),'use_case':'multimodal','width':1254,'height':1254},timeout=60)
+print('step1',r.status_code); meta=r.json(); url=meta['upload_url']; print('host',url.split('/')[2])
+hdr={'Content-Type':'image/png','x-ms-blob-type':'BlockBlob','x-ms-version':'2020-04-08','User-Agent':backend.user_agent,'Accept':'*/*'}
+
+def test(name, s=None, **kw):
+    try:
+        s=s or requests.Session(impersonate='chrome110',proxy='http://127.0.0.1:7890')
+        rr=s.put(url,headers=hdr,data=data,timeout=60,**kw)
+        print(name,'=>',rr.status_code,'len',len(rr.content))
+    except Exception as e:
+        print(name,'=> ERR',type(e).__name__,str(e)[:110])
+
+# 模拟代码原样：共享 session(h2+impersonate+proxy) + http_version=v1
+test('codesim h1_proxy_on_imp_session', s=backend.session, http_version='v1')
+test('fresh h1_proxy', http_version='v1', proxy='http://127.0.0.1:7890')
+test('fresh h1_direct', http_version='v1')
+test('fresh h2_proxy', proxy='http://127.0.0.1:7890')
+PYEOF
+.venv/bin/python /tmp/ab_upload2.py 2>&1 | head -40

@@ -1,0 +1,20 @@
+cd /home/ubuntu/relay-pool; cat > /tmp/psd_local_test.py <<'PY'
+from psd_tools import PSDImage
+from PIL import Image
+import glob, os, zipfile
+f=sorted(glob.glob('/home/ubuntu/relay-pool/data/images/**/*.png',recursive=True),key=os.path.getsize)[0]
+im=Image.open(f).convert('RGBA')
+print('SRC',os.path.basename(f),'SIZE',im.size)
+psd=PSDImage.new('RGB',(im.width,im.height))
+bg=Image.new('RGBA',im.size,(255,255,255,255))
+psd.create_pixel_layer(bg,'背景')
+psd.create_pixel_layer(im,'图层1')
+psd.save('/tmp/local_test.psd')
+print('PSD_SAVED',os.path.getsize('/tmp/local_test.psd'))
+p=PSDImage.open('/tmp/local_test.psd')
+print('REOPEN layers',[l.name for l in p],'size',p.size)
+with zipfile.ZipFile('/tmp/local_test_layers.zip','w') as z:
+    z.writestr('背景.png',open('/dev/null','rb').read())
+print('ZIP_OK')
+PY
+.venv/bin/python /tmp/psd_local_test.py 2>&1 | tail -15

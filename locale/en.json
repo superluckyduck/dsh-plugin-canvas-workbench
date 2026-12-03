@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Canvas image workbench",
+    "description": "Unified 4-page creative workspace (Infinite canvas, Batch panel, Local editor, Gallery & assets) with a single SQLite store, content-addressed blob storage, and frontend multi-upstream configuration.",
+    "detail": "docs/DETAIL.md"
+  }
+}

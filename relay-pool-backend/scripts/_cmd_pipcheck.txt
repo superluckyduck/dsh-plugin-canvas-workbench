@@ -1,0 +1,1 @@
+echo '=== pip proc ==='; ps -p $(cat /tmp/pip_tf.pid 2>/dev/null) -o pid,etime,%cpu 2>/dev/null || echo no-proc; echo '=== log size/tail ==='; wc -c /tmp/pip_tf.log 2>/dev/null; tail -5 /tmp/pip_tf.log 2>/dev/null; echo '=== import check ==='; cd /home/ubuntu/relay-pool; .venv/bin/python -c "import transformers; print('TF',transformers.__version__)" 2>&1 | tail -2

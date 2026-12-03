@@ -1,0 +1,6 @@
+cd /home/ubuntu/relay-pool; echo '=== transformers? ==='; .venv/bin/python -c "import transformers; print('transformers',transformers.__version__)" 2>&1 | tail -3; echo '=== onnxruntime providers ==='; .venv/bin/python -c "import onnxruntime as o; print(o.get_available_providers())" 2>&1 | tail -2; echo '=== config ==='; head -c 800 models/sam2/config.json 2>/dev/null; echo; echo '=== encoder IO ==='; .venv/bin/python -c "
+import onnxruntime as o
+s=o.InferenceSession('models/sam2/onnx/vision_encoder_quantized.onnx',providers=['CPUExecutionProvider'])
+print('ENC IN',[(i.name,i.shape) for i in s.get_inputs()])
+print('ENC OUT',[(o.name,o.shape) for o in s.get_outputs()])
+" 2>&1 | tail -6

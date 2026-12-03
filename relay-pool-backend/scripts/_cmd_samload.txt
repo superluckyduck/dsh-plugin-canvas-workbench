@@ -1,0 +1,12 @@
+cd /home/ubuntu/relay-pool
+.venv/bin/python -c "
+import inspect
+from transformers import Sam2Model, Sam2Processor
+print('loading...')
+m=Sam2Model.from_pretrained('/home/ubuntu/relay-pool/models/sam2_torch', local_files_only=True)
+print('MODEL OK', type(m).__name__)
+p=Sam2Processor.from_pretrained('/home/ubuntu/relay-pool/models/sam2_torch', local_files_only=True)
+print('PROC OK', type(p).__name__)
+print('forward', inspect.signature(m.forward))
+print('processor methods', [x for x in dir(p) if not x.startswith('_')][:20])
+" 2>&1 | tail -25

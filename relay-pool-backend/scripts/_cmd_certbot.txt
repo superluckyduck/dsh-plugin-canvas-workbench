@@ -1,0 +1,7 @@
+set -e
+WEBROOT=/home/ubuntu/worldnovel/deploy/production/nginx/acme
+sudo -n mkdir -p "$WEBROOT"
+sudo -n certbot certonly --webroot -w "$WEBROOT" -d moreimage.lucky996.online --non-interactive --agree-tos --register-unsafely-without-email --deploy-hook 'true'
+echo '=== cert files ==='
+ls -l /etc/letsencrypt/live/moreimage.lucky996.online/
+openssl x509 -in /etc/letsencrypt/live/moreimage.lucky996.online/fullchain.pem -noout -subject -dates

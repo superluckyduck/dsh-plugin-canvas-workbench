@@ -1,0 +1,5 @@
+cd /home/ubuntu/relay-pool
+IMG=/home/ubuntu/relay-pool/data/images/2026/12/01/1796116077_6e97b35a702951a6014c6385ea8414b6.png
+nohup .venv/bin/python sam_autosplit.py --input "$IMG" --name cat_sam3 --grid 12 --score 0.75 --iou 0.85 --minarea 0.01 > /tmp/samcat3.out 2>&1 &
+echo $! > /tmp/samcat3.pid
+echo "PID=$(cat /tmp/samcat3.pid)"

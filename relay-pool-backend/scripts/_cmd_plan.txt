@@ -1,0 +1,10 @@
+echo '=== e2e task detail (account_email) ==='; curl -s -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' 'http://127.0.0.1:38651/v1/editable-file-tasks?ids=e2e-psd-1796119079' | python3 -c 'import sys,json; d=json.load(sys.stdin); [print({k:i.get(k) for k in ("id","status","account_email","error","elapsed_seconds","progress")}) for i in d.get("items",[])]' 2>/dev/null; echo '=== plan check func ==='; cd /home/ubuntu/relay-pool; sed -n '56,70p' services/editable_file_task_service.py; echo '=== _account_matches_any_plan_type ==='; grep -n 'def _account_matches_any_plan_type' services/account_service.py; L=$(grep -n 'def _account_matches_any_plan_type' services/account_service.py|head -1|cut -d: -f1); sed -n "${L},$((L+30))p" services/account_service.py; echo '=== JWT plan decode all ==='; .venv/bin/python -c "
+import json,base64
+a=json.load(open('data/accounts.json'))
+for item in a:
+ t=item.get('access_token',''); 
+ try:
+  p=t.split('.')[1]; p+='='*(-len(p)%4); c=json.loads(base64.urlsafe_b64decode(p))
+  print(item.get('email'),'plan=',c.get('chatgpt_plan_type'),'plan_type=',c.get('plan_type'),'sub=',str(c.get('sub'))[:20])
+ except Exception as e: print(item.get('email'),'ERR',str(e)[:40])
+"

@@ -1,0 +1,5 @@
+cd /home/ubuntu/relay-pool
+echo '=== editable_file_task_service.py head ==='; sed -n '1,60p' services/editable_file_task_service.py
+echo '=== _run_task region ==='; grep -n 'export_psd\|export_ppt\|def _run_task\|def submit_psd\|base64_images\|image_b64\|input_images' services/editable_file_task_service.py
+echo '=== local_psd.py ==='; cat services/local_psd.py 2>/dev/null | head -60
+echo '=== models dir ==='; ls -la models/sam2_torch/ | head

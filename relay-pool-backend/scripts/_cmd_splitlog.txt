@@ -1,0 +1,2 @@
+sudo journalctl -u relay-pool --since '2 min ago' --no-pager 2>/dev/null | grep -E '\[split\]|element|psd' | tail -10
+echo '=== preview ==='; ls -la /home/ubuntu/relay-pool/data/files/psd/31abae59-09ad-4e1b-9d41-df173afd8765/preview.png 2>/dev/null

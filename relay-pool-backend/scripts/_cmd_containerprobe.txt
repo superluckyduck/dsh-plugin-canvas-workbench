@@ -1,0 +1,1 @@
+echo '=== tools ==='; docker exec worldnovel-nginx sh -c 'command -v wget || command -v curl || echo none' 2>&1; echo '=== wget probe ==='; timeout 8 docker exec worldnovel-nginx sh -c 'wget -q -O /dev/null --timeout=5 http://172.18.0.1:38651/v1/models && echo container-ok || echo container-fail' 2>&1 || echo container-timeout

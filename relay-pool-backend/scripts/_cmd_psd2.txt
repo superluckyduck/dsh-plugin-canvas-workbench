@@ -1,0 +1,3 @@
+echo '=== editable task detail ==='; curl -s -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' 'http://127.0.0.1:38651/v1/editable-file-tasks?ids=1796118761382-8fc0a55f9d6018' | head -c 6000
+echo; echo '=== journal full 17:52-17:54 ==='; sudo journalctl -u relay-pool --since '2026-12-01 17:52:00' --until '2026-12-01 17:54:00' --no-pager 2>/dev/null | tail -60
+echo '=== code refs ==='; cd /home/ubuntu/relay-pool; grep -rn 'editable-file-tasks\|editable_file_task\|image_stream_fail' --include='*.py' api services main.py 2>/dev/null | head -40

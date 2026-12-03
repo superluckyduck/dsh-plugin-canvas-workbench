@@ -1,0 +1,69 @@
+cd /home/ubuntu/relay-pool
+cat > /tmp/split_poc.py <<'PYEOF'
+import cv2, numpy as np, os, time, traceback
+from PIL import Image, ImageDraw
+from psd_tools import PSDImage
+BASE='/home/ubuntu/relay-pool'
+OUT=BASE+'/data/files/split_poc'
+os.makedirs(OUT, exist_ok=True)
+TESTS=[
+ ('apple','/home/ubuntu/relay-pool/data/images/2026/12/01/1796104053_0a21ff9de65e2509d08a29cf4de1b8ef.png'),
+ ('cat','/home/ubuntu/relay-pool/data/images/2026/12/01/1796116077_6e97b35a702951a6014c6385ea8414b6.png'),
+]
+for name, ip in TESTS:
+  t0=time.time()
+  img=cv2.imread(ip, cv2.IMREAD_COLOR)
+  if img is None:
+    print(name,'READ_FAIL',ip); continue
+  h,w=img.shape[:2]
+  mask=np.zeros((h,w),np.uint8)
+  bgd=np.zeros((1,65),np.float64); fgd=np.zeros((1,65),np.float64)
+  rect=(int(w*0.03),int(h*0.03),int(w*0.94),int(h*0.94))
+  cv2.grabCut(img,mask,rect,bgd,fgd,5,cv2.GC_INIT_WITH_RECT)
+  fg=np.where((mask==cv2.GC_FGD)|(mask==cv2.GC_PR_FGD),255,0).astype(np.uint8)
+  fg=cv2.morphologyEx(fg,cv2.MORPH_OPEN,np.ones((7,7),np.uint8))
+  fg=cv2.morphologyEx(fg,cv2.MORPH_CLOSE,np.ones((11,11),np.uint8))
+  n,labels,stats,cent=cv2.connectedComponentsWithStats(fg,8)
+  min_area=max(1500,int(h*w*0.0015))
+  comps=[]
+  for i in range(1,n):
+    x,y,ww,hh,area=stats[i]
+    if area>=min_area: comps.append((i,x,y,ww,hh,area))
+  comps.sort(key=lambda c:-c[5])
+  rgb=cv2.cvtColor(img,cv2.COLOR_BGR2RGB)
+  psd=PSDImage.new(mode='RGB',size=(w,h))
+  psd.create_pixel_layer(Image.fromarray(rgb),name='Background')
+  thumbs=[]
+  for j,(lab,x,y,ww,hh,area) in enumerate(comps[:12]):
+    a=(labels==lab).astype(np.uint8)*255
+    rgba=np.zeros((h,w,4),np.uint8); rgba[:,:,:3]=rgb; rgba[:,:,3]=a
+    psd.create_pixel_layer(Image.fromarray(rgba,'RGBA'),name=f'Element_{j+1}')
+    crop=Image.fromarray(rgba,'RGBA').crop((max(0,x-4),max(0,y-4),min(w,x+ww+4),min(h,y+hh+4)))
+    thumbs.append((crop,f'Element_{j+1} {area}px'))
+  psd_path=f'{OUT}/{name}_split.psd'
+  psd.save(psd_path)
+  # 预览：白底，各元素横向排列
+  if thumbs:
+    th=240; gap=16; pad=28
+    widths=[min(260,int(t.width*th/t.height)) for t,_ in thumbs]
+    total=pad*2+sum(widths)+gap*(len(thumbs)-1)
+    canvas=Image.new('RGB',(total,th+pad*2+34),(245,245,245))
+    d=ImageDraw.Draw(canvas)
+    x=pad
+    for (t,lbl),tw in zip(thumbs,widths):
+      thh=int(t.height*tw/t.width)
+      t=t.resize((tw,thh))
+      canvas.paste((255,255,255),(x,pad,tw,th)) if False else None
+      bg=Image.new('RGB',(tw,th),(255,255,255)); bg.paste(t,(0,(th-thh)//2),t)
+      canvas.paste(bg,(x,pad))
+      d.text((x,pad+th+6),lbl,fill=(60,60,60))
+      x+=tw+gap
+    canvas.save(f'{OUT}/{name}_preview.png')
+  print(name,'OK size',w,'x',h,'elements',len(comps),'psd_bytes',os.path.getsize(psd_path),'sec',round(time.time()-t0,1))
+print('ALL_DONE')
+PYEOF
+.venv/bin/python /tmp/split_poc.py > /tmp/split_poc.out 2>&1 &
+echo $! > /tmp/split_poc.pid
+echo "PID=$(cat /tmp/split_poc.pid)"
+sleep 1
+cat /tmp/split_poc.out 2>/dev/null | tail -5

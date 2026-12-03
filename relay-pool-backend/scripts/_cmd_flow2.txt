@@ -1,0 +1,1 @@
+cd /home/ubuntu/relay-pool; echo '=== full _run_editable_conversation ==='; sed -n '1407,1487p' services/openai_backend_api.py; echo '=== export funcs & account pick ==='; grep -nE 'def (export_psd_zip|_export_editable_file_zip)|_editable_access_token|conversation_id|_run_editable_conversation\(' services/openai_backend_api.py | head -40

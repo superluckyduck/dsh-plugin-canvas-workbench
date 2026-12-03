@@ -1,0 +1,8 @@
+- insert:
+    - id: canvas-workbench
+      name: dsh-plugin-canvas-workbench
+      config:
+        port: 8192
+        autoStart: true
+        watchdog: true
+        watchdogIntervalMs: 15000

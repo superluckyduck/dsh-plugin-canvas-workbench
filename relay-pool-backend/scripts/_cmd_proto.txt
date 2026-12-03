@@ -1,0 +1,22 @@
+cd /home/ubuntu/relay-pool; echo '=== _upload_image 914-975 ==='; sed -n '914,975p' services/openai_backend_api.py; echo '=== PROTOCOL TEST ==='; cat > /tmp/proto_test.py <<'PYEOF'
+from curl_cffi.requests import Session
+from curl_cffi.const import CurlOpt, CurlHttpVersion
+proxy='http://127.0.0.1:7890'
+url='https://chatgpt.com/cdn-cgi/trace'
+configs=[
+ ('imp-default', dict(impersonate='chrome110')),
+ ('imp-httpv1-param', dict(impersonate='chrome110', http_version='v1')),
+ ('imp-curlopt-v1', dict(impersonate='chrome110', curl_options={CurlOpt.HTTP_VERSION: CurlHttpVersion.V1_1})),
+ ('noimp-httpv1-param', dict(http_version='v1')),
+ ('noimp-curlopt-v1', dict(curl_options={CurlOpt.HTTP_VERSION: CurlHttpVersion.V1_1})),
+]
+for name,kw in configs:
+    try:
+        s=Session(proxy=proxy, **kw)
+        r=s.get(url, timeout=20)
+        hl=[l for l in r.text.splitlines() if l.startswith('http=')]
+        print(name, '| status', r.status_code, '|', hl, '| resp.hver', getattr(r,'http_version','?'))
+    except Exception as e:
+        print(name,'| ERR',type(e).__name__,str(e)[:140])
+PYEOF
+.venv/bin/python /tmp/proto_test.py

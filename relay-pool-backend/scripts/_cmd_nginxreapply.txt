@@ -1,0 +1,19 @@
+set -e
+NGINX_CONF=/home/ubuntu/worldnovel/deploy/production/nginx/worldnovel.conf
+BAK=$(ls -1t "$NGINX_CONF".bak-moreimage-* | head -1)
+echo "=== restore from $BAK ==="
+sudo -n cp -a "$BAK" "$NGINX_CONF"
+wc -c "$NGINX_CONF"
+cat /home/ubuntu/moreimage-http.conf | sudo -n tee -a "$NGINX_CONF" >/dev/null
+echo '=== after bytes ==='; wc -c "$NGINX_CONF"
+echo '=== nginx test ==='; docker exec worldnovel-nginx nginx -t 2>&1
+echo '=== reload ==='; docker exec worldnovel-nginx nginx -s reload 2>&1 || true
+sleep 1
+echo '=== probes ==='
+curl -s -o /dev/null -w 'http-root:%{http_code} redirect:%{redirect_url}\n' --max-time 10 http://moreimage.lucky996.online/
+curl -s -o /dev/null -w 'relay-noauth:%{http_code}\n' --max-time 10 http://moreimage.lucky996.online/relay/
+curl -s -o /dev/null -w 'relay-auth:%{http_code}\n' --max-time 10 -u 'relayadmin:buxton6719Aa1!' http://moreimage.lucky996.online/relay/
+curl -s -o /dev/null -w 'models-noauth:%{http_code}\n' --max-time 15 http://moreimage.lucky996.online/v1/models
+curl -s -o /dev/null -w 'models-key:%{http_code}\n' --max-time 15 -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' http://moreimage.lucky996.online/v1/models
+echo '=== worldnovel still alive ==='
+curl -s -o /dev/null -w 'worldnovel:%{http_code}\n' --max-time 10 https://worldnovel.lucky996.online/

@@ -1,0 +1,1 @@
+F=/home/ubuntu/mihomo-conf/config-fresh-test.yaml; echo '=== total lines ==='; wc -l "$F"; echo '=== geo/geosite rules ==='; grep -n -E 'GEOIP|GEOSITE|RULE-SET|MATCH' "$F" | tail -40; echo '=== tail 30 ==='; tail -30 "$F"; echo '=== top 15 ==='; head -15 "$F"

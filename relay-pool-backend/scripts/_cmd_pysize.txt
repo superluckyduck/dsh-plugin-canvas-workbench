@@ -1,0 +1,1 @@
+echo '=== uv python dir ==='; du -sh /root/.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu; ls -l /root/.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13; echo '=== venv size ==='; du -sh /opt/relay-pool/.venv; echo '=== total tar estimate ==='; du -sh /opt/relay-pool /root/.local/share/uv/python/cpython-3.13.18-linux-x86_64-gnu

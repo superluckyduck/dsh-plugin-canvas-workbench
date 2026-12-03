@@ -1,0 +1,27 @@
+set -e
+CONF=/home/ubuntu/worldnovel/deploy/production/nginx/worldnovel.conf
+cp "$CONF" "$CONF.bak-filesfix-20261201-1830"
+python3 - <<'PY'
+p="/home/ubuntu/worldnovel/deploy/production/nginx/worldnovel.conf"
+s=open(p,encoding="utf-8").read()
+old="location ~ ^/(auth/login|images|image-thumbnails|api/"
+new="location ~ ^/(auth/login|files|images|image-thumbnails|api/"
+c=s.count(old)
+print("PATTERN_COUNT",c)
+if c!=1:
+    raise SystemExit("abort: pattern count != 1")
+s=s.replace(old,new)
+open(p,"w",encoding="utf-8").write(s)
+print("PATCHED_OK")
+PY
+echo '=== nginx test ==='
+docker exec worldnovel-nginx nginx -t 2>&1
+echo '=== reload ==='
+docker exec worldnovel-nginx nginx -s reload 2>&1
+echo '=== external verify ==='
+URL='https://moreimage.lucky996.online/files/ppt/1796119733530-3fa1faa13925d8/2026%E5%B9%B4Q2_%E7%94%B5%E5%95%86%E8%BF%90%E8%90%A5%E5%B7%A5%E4%BD%9C%E6%B1%87%E6%8A%A5_%E5%8F%AF%E7%BC%96%E8%BE%91%E7%89%88.pptx'
+curl -s -o /dev/null -w 'ppt:%{http_code} type:%{content_type} size:%{size_download}\n' --max-time 30 "$URL"
+ZIP='https://moreimage.lucky996.online/files/ppt/1796119733530-3fa1faa13925d8/2026%E5%B9%B4Q2_%E7%94%B5%E5%95%86%E8%BF%90%E8%90%A5PPT_%E7%B4%A0%E6%9D%90%E5%8C%85.zip'
+curl -s -o /dev/null -w 'zip:%{http_code} type:%{content_type} size:%{size_download}\n' --max-time 30 "$ZIP"
+echo '=== worldnovel still ok ==='
+curl -s -o /dev/null -w 'worldnovel:%{http_code}\n' --max-time 15 https://worldnovel.lucky996.online/

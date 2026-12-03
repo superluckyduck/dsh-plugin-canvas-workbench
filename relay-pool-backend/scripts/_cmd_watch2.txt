@@ -1,0 +1,31 @@
+cd /home/ubuntu/relay-pool; cat > /tmp/psd_watch2.py <<'PY'
+import sys,json,time
+sys.path.insert(0,'/home/ubuntu/relay-pool')
+from services.openai_backend_api import OpenAIBackendAPI
+a=json.load(open('data/accounts.json'))
+tok=[i['access_token'] for i in a if i.get('type')=='plus' and i.get('status')=='正常'][0]
+b=OpenAIBackendAPI(tok); b._bootstrap(); b._get_chat_requirements()
+r=b.session.get(b.base_url+'/backend-api/conversations?limit=6',headers=b._editable_browser_headers('/backend-api/conversations',''),timeout=60)
+items=r.json().get('items',[])
+for it in items[:6]:
+    cid=it.get('id'); ct=it.get('create_time','')
+    print('===== CONV',cid,ct,(it.get('title') or '')[:40],flush=True)
+    try:
+        d=b.session.get(b.base_url+'/backend-api/conversation/'+cid,headers=b._editable_conversation_document_headers('/backend-api/conversation/'+cid,cid),timeout=60).json()
+        for node in (d.get('mapping') or {}).values():
+            m=node.get('message') or {}
+            role=(m.get('author') or {}).get('role','')
+            if role not in ('assistant','tool'): continue
+            ct2=m.get('content',{})
+            ctype=ct2.get('content_type','') if isinstance(ct2,dict) else ''
+            parts=ct2.get('parts',[]) if isinstance(ct2,dict) else []
+            names=[]
+            for p in parts:
+                if isinstance(p,dict):
+                    names.append(p.get('name') or p.get('type') or list(p.keys())[0])
+            txt=' '.join(str(p)[:60] for p in parts if isinstance(p,str))[:100]
+            print('  ',role,ctype,'tools=',names[:4],'txt=',txt,flush=True)
+    except Exception as e:
+        print('  ERR',str(e)[:80],flush=True)
+PY
+timeout 120 .venv/bin/python /tmp/psd_watch2.py 2>&1 | grep -v storage | head -80

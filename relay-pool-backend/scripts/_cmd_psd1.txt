@@ -1,0 +1,12 @@
+echo '=== PSD task detail ==='; cd /home/ubuntu/relay-pool; .venv/bin/python - <<'PY'
+import json,urllib.request
+u='http://127.0.0.1:38651/api/image-tasks?ids=1796118761382-8fc0a55f9d6018'
+req=urllib.request.Request(u,headers={'Authorization':'Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP'})
+try:
+    d=json.load(urllib.request.urlopen(req,timeout=10))
+    items=d if isinstance(d,list) else d.get('items',d.get('tasks',[]))
+    for t in items:
+        print(json.dumps({k:t.get(k) for k in ('id','status','mode','model','progress','error','duration_ms','created_at','request','prompt','params','result')},ensure_ascii=False)[:4000])
+except Exception as e: print('ERR',e)
+PY
+echo '=== journal 17:51-17:54 ==='; sudo journalctl -u relay-pool --since '2026-12-01 17:51:00' --until '2026-12-01 17:54:30' --no-pager 2>/dev/null | grep -iE '1796118761382|image_stream|curl|error|POST /api|upload' | tail -40

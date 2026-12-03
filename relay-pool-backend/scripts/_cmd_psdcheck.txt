@@ -1,0 +1,1 @@
+echo '=== psd_e2e.out ==='; wc -c /tmp/psd_e2e.out 2>/dev/null; cat /tmp/psd_e2e.out 2>/dev/null; echo '=== proc ==='; ps -p 1133176 -o pid,stat,etime,cmd 2>/dev/null || echo gone

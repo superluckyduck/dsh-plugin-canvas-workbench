@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>作品与素材 · Canvas Workbench</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/shared/theme.css">
+  <link rel="stylesheet" href="/pages/gallery/gallery.css">
+</head>
+<body>
+  <header class="cw-topbar"></header>
+
+  <div class="gg-workspace">
+    <!-- Left Rail -->
+    <aside class="gg-rail">
+      <div class="gg-rail-group">
+        <div class="gg-rail-title">浏览</div>
+        <button type="button" class="gg-rail-item active" data-tab="works">
+          <span>🖼</span><span>作品</span><span class="gg-count" id="ggWorkCount">0</span>
+        </button>
+        <button type="button" class="gg-rail-item" data-tab="assets">
+          <span>📚</span><span>素材库</span><span class="gg-count" id="ggAssetCount">0</span>
+        </button>
+        <button type="button" class="gg-rail-item" data-tab="prompts">
+          <span>✍️</span><span>提示词</span><span class="gg-count" id="ggPromptCount">0</span>
+        </button>
+      </div>
+
+      <div class="gg-rail-group" id="ggLibraryGroup" hidden>
+        <div class="gg-rail-title">
+          素材库
+          <button type="button" class="gg-mini" id="ggNewLibrary" title="新建素材库">＋</button>
+        </div>
+        <div id="ggLibraryList"></div>
+      </div>
+
+      <div class="gg-rail-group" id="ggCategoryGroup" hidden>
+        <div class="gg-rail-title">
+          分类
+          <button type="button" class="gg-mini" id="ggNewCategory" title="新建分类">＋</button>
+        </div>
+        <div id="ggCategoryList"></div>
+      </div>
+
+      <div class="gg-rail-group" id="ggTagGroup" hidden>
+        <div class="gg-rail-title">标签</div>
+        <div class="gg-tag-cloud" id="ggTagCloud"></div>
+      </div>
+
+      <div class="gg-rail-footer">
+        <div class="gg-storage" id="ggStorage">存储统计加载中…</div>
+        <button type="button" class="btn sm wide" id="ggOpenSettings">⚙ 上游与设置</button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="gg-main">
+      <div class="gg-toolbar">
+        <div class="gg-search">
+          <span>🔍</span>
+          <input type="search" id="ggSearch" placeholder="搜索提示词、模型、标题…" autocomplete="off">
+        </div>
+        <select id="ggSourceFilter" title="按来源页面筛选">
+          <option value="">全部来源</option>
+          <option value="canvas">无限画布</option>
+          <option value="panel">面板生图</option>
+          <option value="editor">局部编辑</option>
+          <option value="gallery">其他</option>
+        </select>
+        <select id="ggSort" title="排序">
+          <option value="new">最新优先</option>
+          <option value="old">最早优先</option>
+        </select>
+        <button type="button" class="btn sm" id="ggFavOnly">⭐ 仅收藏</button>
+        <span class="cw-spacer"></span>
+        <span class="badge" id="ggTotalBadge">0</span>
+        <button type="button" class="btn sm" id="ggSelectMode">☑ 多选</button>
+        <button type="button" class="btn sm primary" id="ggUploadBtn">上传素材</button>
+        <button type="button" class="btn sm" id="ggImportFolder" hidden>导入本机目录</button>
+        <input type="file" id="ggUploadFile" accept="image/*" multiple hidden>
+      </div>
+
+      <div class="gg-batchbar" id="ggBatchBar" hidden>
+        <span id="ggBatchInfo">已选 0 项</span>
+        <span class="cw-spacer"></span>
+        <button type="button" class="btn sm" id="ggBatchZip">打包下载</button>
+        <button type="button" class="btn sm danger" id="ggBatchDelete">删除</button>
+        <button type="button" class="btn sm" id="ggBatchCancel">取消</button>
+      </div>
+
+      <div class="gg-grid-wrap" id="ggGridWrap">
+        <div class="gg-grid" id="ggGrid"></div>
+        <div class="gg-empty" id="ggEmpty" hidden>
+          <div class="gg-empty-art">✦</div>
+          <h3>这里还空着</h3>
+          <p id="ggEmptyHint">去任意页面生成一张图，作品会自动出现在这里。</p>
+        </div>
+        <div class="gg-loadmore" id="ggLoadMore" hidden>
+          <button type="button" class="btn sm" id="ggLoadMoreBtn">加载更多</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="gg-lightbox" id="ggLightbox" hidden>
+    <div class="gg-lightbox-inner">
+      <button type="button" class="gg-lb-close" id="ggLbClose">✕</button>
+      <div class="gg-lb-stage"><img id="ggLbImage" alt=""></div>
+      <aside class="gg-lb-info">
+        <div class="gg-lb-title" id="ggLbTitle">—</div>
+        <div class="gg-lb-prompt" id="ggLbPrompt"></div>
+        <dl class="gg-lb-meta" id="ggLbMeta"></dl>
+        <div class="gg-lb-actions">
+          <button type="button" class="btn sm" id="ggLbToCanvas">送画布</button>
+          <button type="button" class="btn sm" id="ggLbToEditor">局部编辑</button>
+          <button type="button" class="btn sm" id="ggLbPromote">存入素材库</button>
+          <button type="button" class="btn sm" id="ggLbOrganize">整理分类 / 标签</button>
+          <a class="btn sm" id="ggLbDownload" download target="_blank" rel="noopener">下载</a>
+          <button type="button" class="btn sm" id="ggLbFav">⭐ 收藏</button>
+          <button type="button" class="btn sm danger" id="ggLbDelete">删除</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Library picker -->
+  <div class="gg-modal" id="ggLibraryPicker" hidden>
+    <div class="gg-modal-box">
+      <h3>选择目标素材库</h3>
+      <div id="ggPickerList" class="gg-picker-list"></div>
+      <div class="gg-modal-actions">
+        <button type="button" class="btn" id="ggPickerCancel">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/pages/gallery/gallery.js"></script>
+</body>
+</html>

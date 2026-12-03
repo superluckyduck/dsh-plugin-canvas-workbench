@@ -1,0 +1,8 @@
+cd /home/ubuntu/relay-pool; cat > /tmp/psd_preview.py <<'PY'
+from psd_tools import PSDImage
+p=PSDImage.open('/tmp/dl.psd')
+img=p.composite()
+img.convert('RGB').save('/tmp/psd_preview.png')
+print('PREVIEW_SAVED',img.size)
+PY
+.venv/bin/python /tmp/psd_preview.py 2>&1 | tail -3; ls -la /tmp/psd_preview.png

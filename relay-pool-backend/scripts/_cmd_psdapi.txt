@@ -1,0 +1,7 @@
+cd /home/ubuntu/relay-pool; .venv/bin/python -c "
+import inspect
+from psd_tools import PSDImage
+from psd_tools.api.layers import PixelLayer
+print('create_pixel_layer', inspect.signature(PSDImage.create_pixel_layer))
+print('PixelLayer attrs', [x for x in dir(PixelLayer) if 'offset' in x.lower() or 'left' in x.lower() or 'top' in x.lower()])
+"

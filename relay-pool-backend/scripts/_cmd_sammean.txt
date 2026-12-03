@@ -1,0 +1,6 @@
+python3 -c "
+import json
+d=json.load(open('/home/ubuntu/relay-pool/models/sam2_torch/preprocessor_config.json'))
+for k in ['size','mean','std','resample','do_center_crop','do_convert_rgb']:
+    print(k, d.get(k))
+"

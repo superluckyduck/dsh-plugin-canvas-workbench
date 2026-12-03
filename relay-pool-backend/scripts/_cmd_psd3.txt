@@ -1,0 +1,1 @@
+cd /home/ubuntu/relay-pool; echo '=== line count ==='; wc -l services/editable_file_task_service.py; echo '=== structure ==='; grep -nE '^\s*def |Session\(|session\.|http_version|\.put\(|\.post\(|\.get\(|stream|upload|requests\.' services/editable_file_task_service.py | head -100

@@ -1,0 +1,1 @@
+cd /home/ubuntu/relay-pool; echo '=== pip install psd-tools ==='; .venv/bin/pip install psd-tools 2>&1 | tail -15; echo '=== verify ==='; .venv/bin/python -c "from psd_tools import PSDImage; import psd_tools; print('psd_tools OK', psd_tools.__version__)" 2>&1 | tail -5

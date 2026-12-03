@@ -1,0 +1,72 @@
+cd /home/ubuntu/relay-pool
+cp services/openai_backend_api.py services/openai_backend_api.py.bak-directfix-20261201-1736
+cat > /tmp/patch_direct.py <<'PYEOF'
+import ast
+p='/home/ubuntu/relay-pool/services/openai_backend_api.py'
+s=open(p,encoding='utf-8').read()
+old='''        response = self.session.put(
+            upload_meta["upload_url"],
+            headers={
+                "Content-Type": mime_type,
+                "x-ms-blob-type": "BlockBlob",
+                "x-ms-version": "2020-04-08",
+                "Origin": self.base_url,
+                "Referer": self.base_url + "/",
+                "User-Agent": self.user_agent,
+                "Accept": "application/json, text/plain, */*",
+                "Accept-Language": "en-US,en;q=0.8",
+            },
+            data=data,
+            timeout=120,
+            http_version="v1",
+        )
+        ensure_ok(response, "image_upload")'''
+new='''        # Azure blob 大图 PUT 经 mihomo 代理会被节点 reset（curl 92/52）。
+        # oaiusercontent.com 直连可达：用不带代理的独立 session + HTTP/1.1 上传。
+        upload_headers = {
+            "Content-Type": mime_type,
+            "x-ms-blob-type": "BlockBlob",
+            "x-ms-version": "2020-04-08",
+            "Origin": self.base_url,
+            "Referer": self.base_url + "/",
+            "User-Agent": self.user_agent,
+            "Accept": "application/json, text/plain, */*",
+            "Accept-Language": "en-US,en;q=0.8",
+        }
+        direct_session = None
+        try:
+            direct_session = requests.Session(impersonate=self.fp["impersonate"], verify=True)
+            response = direct_session.put(
+                upload_meta["upload_url"],
+                headers=upload_headers,
+                data=data,
+                timeout=120,
+                http_version="v1",
+            )
+        except Exception:
+            response = self.session.put(
+                upload_meta["upload_url"],
+                headers=upload_headers,
+                data=data,
+                timeout=120,
+                http_version="v1",
+            )
+        finally:
+            if direct_session is not None:
+                try:
+                    direct_session.close()
+                except Exception:
+                    pass
+        ensure_ok(response, "image_upload")'''
+c=s.count(old)
+print('PATTERN_COUNT=',c)
+assert c==1, 'pattern count != 1'
+s=s.replace(old,new)
+ast.parse(s)
+open(p,'w',encoding='utf-8').write(s)
+print('PATCHED bytes=',len(s))
+PYEOF
+.venv/bin/python /tmp/patch_direct.py
+echo '--- verify ---'
+grep -n 'direct_session' services/openai_backend_api.py | head
+.venv/bin/python -c "import ast; ast.parse(open('services/openai_backend_api.py',encoding='utf-8').read()); print('AST_OK')"

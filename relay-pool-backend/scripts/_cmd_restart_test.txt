@@ -1,0 +1,6 @@
+cd /home/ubuntu/relay-pool
+sudo systemctl restart relay-pool
+sleep 3
+echo "=== service ==="; systemctl is-active relay-pool; ss -ltnp | grep 38651 | head -1
+echo "=== models ==="; curl -s -o /dev/null -w '%{http_code}\n' -H 'Authorization: Bearer sk-admapAmd4prSmL7kmYYX59AuMMWtXARlbgWWoteFazyqqPRcP' http://127.0.0.1:38651/v1/models
+echo "=== import check ==="; .venv/bin/python -c "from services.psd_split import export_psd_split; print('IMPORT_OK')"

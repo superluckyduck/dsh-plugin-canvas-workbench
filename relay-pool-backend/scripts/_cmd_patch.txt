@@ -1,0 +1,19 @@
+cd /home/ubuntu/relay-pool; cp services/openai_backend_api.py services/openai_backend_api.py.bak-h2fix-$(date +%Y%m%d-%H%M%S); .venv/bin/python - <<'PYEOF'
+p='/home/ubuntu/relay-pool/services/openai_backend_api.py'
+s=open(p).read()
+old='''            data=data,
+            timeout=120,
+        )
+        ensure_ok(response, "image_upload")'''
+new='''            data=data,
+            timeout=120,
+            http_version="v1",
+        )
+        ensure_ok(response, "image_upload")'''
+c=s.count(old)
+print("pattern count:",c)
+assert c==1, "unexpected pattern count; abort"
+open(p,'w').write(s.replace(old,new,1))
+print("patched OK")
+PYEOF
+echo '=== verify ==='; grep -n 'http_version' services/openai_backend_api.py; echo '=== backup files ==='; ls -la services/openai_backend_api.py.bak-h2fix-* 2>/dev/null

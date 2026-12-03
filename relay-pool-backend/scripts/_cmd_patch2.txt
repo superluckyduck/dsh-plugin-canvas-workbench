@@ -1,0 +1,27 @@
+cd /home/ubuntu/relay-pool; .venv/bin/python - <<'PYEOF'
+p='/home/ubuntu/relay-pool/services/openai_backend_api.py'
+s=open(p).read()
+# 精确定位 _upload_image 里 upload_meta["upload_url"] 的 PUT 块
+old='''        response = self.session.put(
+            upload_meta["upload_url"],
+            headers={
+                "Content-Type": mime_type,
+                "x-ms-blob-type": "BlockBlob",'''
+new='''        response = self.session.put(
+            upload_meta["upload_url"],
+            headers={
+                "Content-Type": mime_type,
+                "x-ms-blob-type": "BlockBlob",'''
+# 找 upload_meta put 块，在其 data=data/timeout=120 后插入 http_version
+marker='upload_meta["upload_url"]'
+mi=s.find(marker)
+assert mi>0, "upload_url marker not found"
+# 从 marker 往后找第一个 'timeout=120,'
+ti=s.find('timeout=120,', mi)
+assert ti>mi, "timeout not found after upload_url"
+insert_at=ti+len('timeout=120,')
+s2=s[:insert_at]+'\n            http_version="v1",'+s[insert_at:]
+open(p,'w').write(s2)
+print("patched at offset",insert_at)
+PYEOF
+echo '=== verify context ==='; grep -n -A3 -B8 'http_version="v1"' services/openai_backend_api.py; echo '=== count ==='; grep -c 'http_version="v1"' services/openai_backend_api.py; echo '=== syntax check ==='; .venv/bin/python -c "import ast; ast.parse(open('services/openai_backend_api.py').read()); print('AST OK')"

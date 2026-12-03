@@ -1,0 +1,34 @@
+# 运行时与依赖
+__pycache__/
+*.py[cod]
+node_modules/
+.venv/
+venv/
+
+# 本地数据与日志（插件运行期写入 ~/.dsh，这里只防误提交）
+*.log
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+
+# 临时与调试产物
+.tmp/
+.tmp-tests/
+*.tmp
+*.bak
+
+# 体积过大的本地素材 / 运维产物（不随插件分发）
+relay-pool-backend/models/
+relay-pool-backend/artifacts/
+交付_男明星人脸/
+celeb_faces/
+*.zip
+
+# 打包与系统文件
+*.tgz
+dist/
+.DS_Store
+Thumbs.db
+desktop.ini
