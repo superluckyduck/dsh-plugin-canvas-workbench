@@ -66,11 +66,11 @@
       "versions": [
         {
           "version": "1.0.1",
-          "publishTimestamp": 1796283584,
+          "publishTimestamp": 1796284071,
           "source": {
             "type": "git",
             "url": "https://github.com/superluckyduck/dsh-plugin-canvas-workbench",
-            "commit": "c82f29015c3a0a983ceefed71534e6576090676b"
+            "commit": "1c2d22ed5358f5540965c7b1b66fd889b3bda674"
           },
           "engines": {
             "dsh": ">=0.2.1-rc.2"
