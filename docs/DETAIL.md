@@ -2,7 +2,7 @@
 
 ## 进程与集成
 
-- `host.js`：DSH 插件宿主。直接 `spawn` `python -m uvicorn main:app`（工作目录 `server/`），注入 `DSH_CANVAS_WORKBENCH_HOME` 与端口；提供 `/api/canvas-workbench.status`、`/api/canvas-workbench.restart`。不做任何目录同步、不写 `.plugin-root`、不读取父仓库。
+- `host.js`：DSH 插件宿主。直接 `spawn` `python -m uvicorn main:app`（工作目录 `server/`），注入 `DSH_CANVAS_WORKBENCH_HOME` 与端口；提供一条状态路由 `/api/canvas-workbench.status`（`GET` 读状态，`POST` 带 `{ "action": "start" | "stop" | "restart" }` 执行动作）。不做任何目录同步、不写 `.plugin-root`、不读取父仓库。
 - `client.js`：DSH 侧边栏 / 面板入口，四个 tab 指向四个页面 URL；顶栏「⚙ 上游与设置」通过 `postMessage`（`dsh-open-settings`）打开弹窗，并下发 `dsh-theme` 同步明暗主题。
 - `cordis.patch.yml`：默认 `port: 8192`、`autoStart`、watchdog。
 
@@ -104,7 +104,7 @@ server/
 
 ## 与 DSH 宿主集成的硬约束（血泪教训）
 
-这四条踩错任意一条都会让 DSH **启动失败、侧栏空白或文案能力不可用**，且报错信息分散在 `~/.dsh/logs/` 里不易定位：
+这五条踩错任意一条都会让 DSH **启动失败、侧栏空白或文案能力不可用**，且报错信息分散在 `~/.dsh/logs/` 里不易定位：
 
 1. **`dsh.client.platform` 必须是字符串**，不是数组。
    写 `["web","desktop"]` 会让 `@deepseek-ai/dsh-client-modules`（DSH 的必需插件）在 `parseDshClient` 里抛
@@ -121,6 +121,16 @@ server/
    `inject` 要写真实服务名（本插件用 `['connection']`）；写成 `{ required: [], optional: [...] }` 会被当成在等名为
    `required` / `optional` 的服务，插件永久 `pending`。
    探测 Python 一律用异步 `spawn` + 超时（旧实现用 `spawnSync` 会阻塞事件循环十几秒），子进程 `unref()` 且不接 DSH 的 stdio。
+   `apply()` 的同步段与 `startServer()` 都包在 try/catch 里；万一仍有未捕获的拒绝，会写 `~/.dsh/canvas-workbench/crashed.json`，
+   下次激活时读出来打一条 warn 再删掉——否则 `apply()` 里的抛错在 croner 里会变成 unhandled rejection，症状就是「重启后插件没反应」。
+
+5. **后端进程的生命周期要跨会话兜住**。
+   DSH 被强制结束（「停止」按钮 / 崩溃）时子进程不会被回收，端口上留下一个跑着**旧代码**的 uvicorn。
+   旧实现一看到 `/health` 回 `service === 'canvas-workbench'` 就报 `already-running` 并复用，于是新版本永远不生效，
+   `server.log` 里反复出现 `[Errno 10048] error while attempting to bind on address ('127.0.0.1', 8192)`。
+   现在的规则：本次会话自己拉起的孩子 → 复用；上次会话遗留的 → 第一次先 `adopt`（复用但标记 `adopted`），
+   之后若发现孩子不在就按端口 `reclaim`（Windows 用 `Get-NetTCPConnection -LocalPort <port> -State Listen` +
+   `Stop-Process -Force`，POSIX 用 `fuser -k`/`lsof`）再自起新进程。页面切换触发的 effect 清理**不杀后端**。
 
 4. **给 Python 后端的回调路由不要放在 `/api` 下**。
    `/api` 前缀被 `dsh-client-connection` 的浏览器鉴权整段接管（无 cookie 直接 401 `unauthorized` / 403 `forbidden`），
