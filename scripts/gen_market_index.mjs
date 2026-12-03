@@ -55,7 +55,7 @@ const index = {
           version: pkg.version,
           publishTimestamp: Math.floor(Date.now() / 1000),
           source: { type: 'git', url: repoUrl, commit },
-          engines: { dsh: '>=0.1.0' },
+          engines: { dsh: '>=0.2.1-rc.2' },
         },
       ],
     },
