@@ -1,0 +1,82 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Canvas Workbench Plugins",
+    "zh": "画布工作台插件"
+  },
+  "description": {
+    "en": "Plugins published from superluckyduck/dsh-plugin-canvas-workbench.",
+    "zh": "由 superluckyduck/dsh-plugin-canvas-workbench 发布的插件。"
+  },
+  "metadata": {
+    "categories": {
+      "creative": {
+        "title": {
+          "en": "Creative",
+          "zh": "创作"
+        }
+      }
+    },
+    "labels": {
+      "image": {
+        "title": {
+          "en": "Image generation",
+          "zh": "图像生成"
+        }
+      },
+      "canvas": {
+        "title": {
+          "en": "Infinite canvas",
+          "zh": "无限画布"
+        }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "dsh-plugin-canvas-workbench",
+      "title": {
+        "en": "Canvas Workbench",
+        "zh": "画布生图工作台"
+      },
+      "description": {
+        "en": "Infinite canvas, guided panel generation, masked local editing and an asset library in one workbench.",
+        "zh": "无限画布、面板生图、局部编辑、作品与素材四合一，单一 SQLite 存储，上游渠道在界面里配。"
+      },
+      "icon": "https://raw.githubusercontent.com/superluckyduck/dsh-plugin-canvas-workbench/main/icon.svg",
+      "author": "superluckyduck",
+      "homepage": "https://github.com/superluckyduck/dsh-plugin-canvas-workbench",
+      "repository": {
+        "url": "https://github.com/superluckyduck/dsh-plugin-canvas-workbench"
+      },
+      "metadata": {
+        "category": "creative",
+        "keywords": [
+          "dsh",
+          "dsh-plugin",
+          "canvas",
+          "image-workbench",
+          "image-generation"
+        ],
+        "labels": [
+          "image",
+          "canvas"
+        ]
+      },
+      "versions": [
+        {
+          "version": "1.0.1",
+          "publishTimestamp": 1796280829,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/superluckyduck/dsh-plugin-canvas-workbench",
+            "commit": "dec01018ff67311cf9077dcf81aafa6695866a65"
+          },
+          "engines": {
+            "dsh": ">=0.1.0"
+          }
+        }
+      ]
+    }
+  ]
+}
