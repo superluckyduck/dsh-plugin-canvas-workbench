@@ -13,7 +13,7 @@
  */
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, openSync, closeSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, openSync, closeSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,6 +28,7 @@ const DATA_HOME = process.env.DSH_CANVAS_WORKBENCH_HOME
   : join(homedir(), '.dsh', 'canvas-workbench');
 const VENV_DIR = join(DATA_HOME, '.venv');
 const LOG_PATH = join(DATA_HOME, 'server.log');
+const CRASH_PATH = join(DATA_HOME, 'crashed.json');
 const WIN = process.platform === 'win32';
 const DEPS = ['fastapi', 'uvicorn', 'httpx', 'pydantic', 'PIL', 'multipart'];
 
@@ -184,6 +185,36 @@ async function ensureVenv(log) {
   return (await pythonHasDeps(vp)) ? vp : '';
 }
 
+/** Write a crash breadcrumb; the next activation reports it once and clears it. */
+function writeCrashMarker(err) {
+  try {
+    mkdirSync(DATA_HOME, { recursive: true });
+    writeFileSync(CRASH_PATH, JSON.stringify({
+      at: new Date().toISOString(),
+      message: String(err && err.message ? err.message : err),
+      stack: String((err && err.stack) || '').split('\n').slice(0, 6).join('\n'),
+    }, null, 2), 'utf8');
+  } catch { /* diagnostics must never throw */ }
+}
+
+/**
+ * The previous DSH process was killed with its backend child still alive, so the
+ * port answers /health but is not ours. Without this the plugin keeps reporting
+ * "already-running" against a zombie server that follows the old checkout.
+ */
+function reclaimOrphan(port, log) {
+  if (WIN) {
+    run('powershell.exe', [
+      '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command',
+      `$c = Get-NetTCPConnection -LocalPort ${port} -State Listen -ErrorAction SilentlyContinue;`
+      + ' if ($c) { $c | Select-Object -ExpandProperty OwningProcess -Unique | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue } }',
+    ], 8000);
+  } else {
+    run('sh', ['-c', `fuser -k ${port}/tcp >/dev/null 2>&1 || lsof -ti tcp:${port} | xargs -r kill`], 8000);
+  }
+  log.warn(`canvas-workbench: reclaimed stale backend on port ${port} left by a previous session`);
+}
+
 async function probeHealth(port, timeoutMs = 1500) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), timeoutMs);
@@ -213,10 +244,21 @@ export function apply(ctx, config = {}) {
   const watchdogMs = Math.max(5000, Number(config.watchdogIntervalMs || 15000));
 
   let child = null;
+  /** True when we attached to a backend a previous DSH process left running. */
+  let adopted = false;
   let starting = false;
   let lastError = null;
   let disposed = false;
   let timer = null;
+  /** Set while an action requested a restart, so its effect teardown keeps the backend. */
+  let keepChild = false;
+  if (existsSync(CRASH_PATH)) {
+    try {
+      const mark = JSON.parse(readFileSync(CRASH_PATH, 'utf8'));
+      log.warn(`canvas-workbench: previous activation crashed (${mark.at}): ${mark.message}`);
+    } catch { /* unreadable marker */ }
+    try { rmSync(CRASH_PATH, { force: true }); } catch { /* ignore */ }
+  }
 
   async function startServer() {
     if (starting || disposed) return { started: false, reason: 'busy' };
@@ -224,6 +266,16 @@ export function apply(ctx, config = {}) {
     try {
       const h = await probeHealth(port);
       if (h.ok) {
+        // Our own previous spawn still serving — keep it. Anything else on this
+        // port is a leftover from a session that died without cleanup: take the
+        // port back, otherwise a stale backend answers with the old plugin code.
+        if (!child && !adopted) {
+          adopted = true;
+          log.info(`canvas-workbench: adopting backend already on port ${port}`);
+        } else if (!child) {
+          reclaimOrphan(port, log);
+          await new Promise((r) => setTimeout(r, 1200));
+        }
         lastError = null;
         return { started: false, reason: 'already-running' };
       }
@@ -295,6 +347,7 @@ export function apply(ctx, config = {}) {
   function stopServer() {
     const proc = child;
     child = null;
+    adopted = false;
     if (!proc) return;
     try { proc.kill(); } catch { /* ignore */ }
   }
@@ -307,6 +360,7 @@ export function apply(ctx, config = {}) {
       url: `http://127.0.0.1:${port}`,
       port,
       pid: child ? child.pid : null,
+      adopted,
       dataHome: DATA_HOME,
       serverDir: SERVER_DIR,
       starting,
@@ -539,6 +593,7 @@ export function apply(ctx, config = {}) {
         }
         if (action === 'restart' || action === 'start') {
           stopServer();
+          adopted = false;
           const r = await startServer();
           return Response.json({ ...(await snapshot()), action, result: r }, { headers: { 'Cache-Control': 'no-store' } });
         }
@@ -620,16 +675,25 @@ export function apply(ctx, config = {}) {
       return () => {
         disposed = true;
         if (timer) clearInterval(timer);
-        // Keep the detached worker alive while the client navigates between pages.
-        // A page switch disposes this effect, but must not cancel in-flight jobs.
+        // A page switch disposes this effect and must not cancel in-flight jobs:
+        // the backend outlives the effect and is re-adopted by the next activation.
+        if (!keepChild) stopServer();
         if (cleanup) {
           try { cleanup(); } catch { /* ignore */ }
         }
       };
     }, 'canvas-workbench: status route');
 
+    // Activation runs inside croner; a throw here escapes as an unhandled rejection
+    // and can take DSH down. Record it for the next run instead of dying silently.
+    const onUnhandled = (err) => {
+      writeCrashMarker(err);
+      log.error(`canvas-workbench: activation crashed: ${err && err.message ? err.message : err}`);
+    };
+    if (typeof process.on === 'function') process.on('unhandledRejection', onUnhandled);
+
     if (autoStart) {
-      setTimeout(() => { startServer().catch(() => {}); }, 0);
+      setTimeout(() => { startServer().catch(onUnhandled); }, 0);
     }
 
     if (watchdog) {
@@ -645,6 +709,7 @@ export function apply(ctx, config = {}) {
       try { timer.unref?.(); } catch { /* ignore */ }
     }
   } catch (err) {
+    writeCrashMarker(err);
     log.error(`canvas-workbench activation failed: ${err && err.message ? err.message : err}`);
   }
 }
